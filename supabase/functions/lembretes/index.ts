@@ -22,18 +22,27 @@ const toMin = (hhmm?: string) => { if (!hhmm) return -1; const [h, m] = hhmm.spl
 const due = (hhmm: string | undefined, now: number) => { const t = toMin(hhmm); return t >= 0 && now >= t && now < t + WINDOW; };
 
 
-/* leitura do dia no plano anual: datas a partir das âncoras, pulando os domingos */
-function leituraAno(cfgAno: any, iso: string): string | null {
+/* leitura do dia no plano anual: datas a partir das âncoras, pulando os domingos.
+   Modo "na ordem" (padrão, igual ao app): a primeira leitura não feita que ficou para trás vira a de hoje. */
+function leituraAno(cfgAno: any, iso: string, docs: Doc[]): string | null {
   if (!cfgAno?.ancoras?.length) return null;
   const add = (d: string, n: number) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   const dom = (d: string) => new Date(d + "T12:00:00Z").getUTCDay() === 0, prox = (d: string) => { while (dom(d)) d = add(d, 1); return d; };
   if (dom(iso)) return "domingo";
-  const anc = [...cfgAno.ancoras].sort((a: any, b: any) => a.idx - b.idx), N = PLANO.plan.length;
-  for (let k = 0; k < anc.length; k++) { const end = k + 1 < anc.length ? anc[k + 1].idx : N; let d = prox(anc[k].data);
-    for (let i = anc[k].idx; i < end; i++) { if (d === iso) { const seg = PLANO.plan[i].map(([b, a, z]: any) => { const [n, c] = (PLANO.nomes as any)[b]; return c === 1 ? n : `${n} ${a === z ? a : a + "–" + z}`; }).join(", ");
-        const ps = PLANO.ps[i % PLANO.ps.length]; return `${seg} · ${ps.length === 1 ? "Salmo " + ps[0] : `Salmo 119:${ps[1]}–${ps[2]}`}`; }
-      if (d > iso) return null; d = prox(add(d, 1)); } }
-  return null;
+  const N = PLANO.plan.length;
+  const datas = (ancoras: any[]) => { const anc = [...ancoras].sort((a, b) => a.idx - b.idx), out: string[] = [];
+    anc.forEach((a, k) => { const end = k + 1 < anc.length ? anc[k + 1].idx : N; let d = prox(a.data); for (let i = a.idx; i < end; i++) { out[i] = d; d = prox(add(d, 1)); } }); return out; };
+  const anc = [...cfgAno.ancoras];
+  if (cfgAno.ordem !== false && iso >= (cfgAno.start || "")) {
+    const log = new Map(docs.filter((d) => d.path.startsWith("anolog/")).map((d) => [Number(d.path.slice(7)), d.data]));
+    let k = 0; while (k < N && log.get(k)?.p) k++;
+    if (k < N) { const base = datas(anc);
+      if (k > 0 && log.get(k - 1)?.c === iso && base[k - 1] < iso) anc.push({ idx: k - 1, data: iso });
+      else if (base[k] < iso) anc.push({ idx: k, data: iso }); }
+  }
+  const i = datas(anc).indexOf(iso); if (i < 0) return null;
+  const seg = PLANO.plan[i].map(([b, a, z]: any) => { const [n, c] = (PLANO.nomes as any)[b]; return c === 1 ? n : `${n} ${a === z ? a : a + "–" + z}`; }).join(", ");
+  const ps = PLANO.ps[i % PLANO.ps.length]; return `${seg} · ${ps.length === 1 ? "Salmo " + ps[0] : `Salmo 119:${ps[1]}–${ps[2]}`}`;
 }
 
 function plan(docs: Doc[], tz: string): Note[] {
@@ -47,7 +56,7 @@ function plan(docs: Doc[], tz: string): Note[] {
   const devo = docs.some((d) => d.path.startsWith("devos/") && d.data.date === L.iso) || Object.values(get("bible/main")?.read || {}).includes(L.iso);
   const wrote = docs.some((d) => d.path.startsWith("journal/") && d.data.date === L.iso);
   const out: Note[] = [];
-  const anoOn = get("bible/main")?.plan === "ano" ? leituraAno(get("plano/ano"), L.iso) : null;
+  const anoOn = get("bible/main")?.plan === "ano" ? leituraAno(get("plano/ano"), L.iso, docs) : null;
   if (due(r.devocional, L.min) && !devo) out.push({ key: `devo-${L.iso}`, title: anoOn === "domingo" ? "Domingo de revisão" : anoOn ? "Devocional de hoje" : "Devocional",
     body: anoOn === "domingo" ? "Revise a semana, anote o culto e escolha o versículo da semana." : anoOn ? `${anoOn}. Um tempo com Deus antes do dia começar.` : "Um tempo com Deus antes do dia começar. Seu versículo de hoje está esperando.", url: anoOn ? "./#devocional" : "./#devocional" });
   /* domingo 20h: resumo da semana */
@@ -83,7 +92,7 @@ Deno.serve(async (req) => {
   let sent = 0;
   for (const uid of users) {
     const { data: docs } = await db.from("docs").select("path,data").eq("user_id", uid).eq("deleted", false)
-      .or("path.eq.config/main,path.eq.bible/main,path.eq.plano/ano,path.eq.config/dieta,path.like.dietalog/*,path.like.habits/*,path.like.reading/*,path.like.habitlog/*,path.like.workouts/*,path.like.devos/*,path.like.journal/*");
+      .or("path.eq.config/main,path.eq.bible/main,path.eq.plano/ano,path.eq.config/dieta,path.like.dietalog/*,path.like.habits/*,path.like.reading/*,path.like.habitlog/*,path.like.workouts/*,path.like.devos/*,path.like.anolog/*,path.like.journal/*");
     const mine = (subs || []).filter((s) => s.user_id === uid);
     const notes = plan((docs || []) as Doc[], mine[0].tz || "America/Sao_Paulo");
     for (const n of notes) {

@@ -18,27 +18,30 @@ function habitStrength(h) {
   if (hDone(h, habitsDone(today()))) s = s * (1 - a) + a;
   return s;
 }
+/* dia que a tela de Hábitos está mostrando (hoje ou um dia anterior, até 30 dias) */
+const habDia = () => (S.habDia && S.habDia < today() ? S.habDia : today());
+const diaNome = (d) => (d === today() ? 'hoje' : d === addDays(today(), -1) ? 'ontem' : shortDate(d));
 const pctTxt = (r) => (r ? Math.round(r.pct * 100) + '%' : '—');
 
 function habitResumo() {
-  const due = activeHabits().filter((h) => habitDueOn(h, today())), log = habitsDone(today());
+  const dia = habDia(), due = activeHabits().filter((h) => habitDueOn(h, dia)), log = habitsDone(dia);
   const feitos = due.filter((h) => hDone(h, log)).length;
   const sem = habitRate(habits(), lastDays(7)), mes = habitRate(habits(), pastDays(periodOf('mes')));
-  return `<section class="card resumo">${ring(due.length ? feitos / due.length : 0, 'var(--green)', 76, `<b class="serif">${feitos}/${due.length}</b><small>hoje</small>`)}
+  return `<section class="card resumo">${ring(due.length ? feitos / due.length : 0, 'var(--green)', 76, `<b class="serif">${feitos}/${due.length}</b><small>${diaNome(dia)}</small>`)}
     <div class="stats two"><div><b class="serif">${pctTxt(sem)}</b><span>últimos 7 dias</span></div><div><b class="serif">${pctTxt(mes)}</b><span>em ${MESES_L[new Date().getMonth()]}</span></div></div></section>`;
 }
 
 function habitCard(h, i) {
-  const log = habitsDone(today()), due = habitDueOn(h, today()), t = h.target || 1, v = hVal(h, log), ok = v >= t;
+  const dia = habDia(), log = habitsDone(dia), due = habitDueOn(h, dia), t = h.target || 1, v = hVal(h, log), ok = v >= t;
   const s = habitStreak(h), forca = habitStrength(h), mes = habitRate([h], pastDays(periodOf('mes'))), cor = h.color || 'var(--green)';
   const grade = lastDays(28).map((d) => { const on = hDone(h, habitsDone(d)), pode = habitDueOn(h, d) || on;
     return `<button class="${on ? 'on' : pode ? '' : 'off'} ${d === today() ? 'today' : ''}" data-act="habDia" data-id="${h.id}|${d}" ${pode ? '' : 'disabled'} title="${shortDate(d)}${on ? ': feito (toque para desmarcar)' : pode ? ': toque para marcar' : ': folga'}" aria-label="${esc(h.name)}, ${shortDate(d)}: ${on ? 'feito' : 'não feito'}"></button>`; }).join('');
   const btn = t > 1
     ? `<button class="hcount ${ok ? 'on' : ''}" data-act="marcarHabito" data-id="${h.id}" ${due ? '' : 'disabled'} aria-label="Somar 1 em ${esc(h.name)}: ${v} de ${t}">${ring(v / t, cor, 46, ok ? ic('check', 18) : `<b>${v}</b>`)}</button>`
-    : `<button class="hcheck ${ok ? 'on' : ''}" data-act="marcarHabito" data-id="${h.id}" ${due ? '' : 'disabled'} aria-pressed="${ok}" aria-label="${ok ? 'Desmarcar' : 'Marcar'} ${esc(h.name)} hoje">${ok ? ic('check', 20) : ''}</button>`;
+    : `<button class="hcheck ${ok ? 'on' : ''}" data-act="marcarHabito" data-id="${h.id}" ${due ? '' : 'disabled'} aria-pressed="${ok}" aria-label="${ok ? 'Desmarcar' : 'Marcar'} ${esc(h.name)} ${diaNome(dia)}">${ok ? ic('check', 20) : ''}</button>`;
   return `<section class="card habit" data-sid="${h.id}" style="--hc:${cor};--i:${i}">${dragHandle(h.name)}
     <div class="row-between">${btn}
-    <div class="grow"><strong class="serif lg">${esc(h.name)}</strong><span class="tiny muted">${diasTexto(h.days)}${t > 1 ? ` · ${t}× ao dia` : ''}${h.time ? ' · ' + h.time : ''}${due ? '' : ' · folga hoje'}</span></div>
+    <div class="grow"><strong class="serif lg">${esc(h.name)}</strong><span class="tiny muted">${diasTexto(h.days)}${t > 1 ? ` · ${t}× ao dia` : ''}${h.time ? ' · ' + h.time : ''}${due ? '' : ` · folga ${diaNome(dia)}`}</span></div>
     <div class="hnums"><span class="hstreak" title="Sequência">${ic('flame', 15)}<b>${s}</b></span><span class="tiny muted">${pctTxt(mes)} no mês</span></div>
     <button class="icon-btn" data-act="editarHabito" data-id="${h.id}" aria-label="Editar hábito ${esc(h.name)}">${ic('edit', 18)}</button></div>
     <div class="hgrid" role="group" aria-label="Últimos 28 dias de ${esc(h.name)}. Toque num dia para marcar ou desmarcar.">${grade}</div>
@@ -49,8 +52,13 @@ VIEWS.habitos = () => {
   const ativos = activeHabits(), pausados = habits().filter((h) => h.paused);
   const vazio = `<div class="card empty"><em class="serif lg">Nenhum hábito ativo.</em><p class="muted">Toque para adicionar:</p>
     <div class="hab-chips center">${SUGESTOES.map((s, i) => `<button class="chip" data-act="sugestaoHabito" data-id="${i}">${ic('plus', 14)}${esc(s[0])}</button>`).join('')}</div></div>`;
+  const dia = habDia(), passado = dia !== today();
+  const nav = `<div class="dia-nav ${passado ? 'passado' : ''}"><button class="icon-btn" data-act="habDiaNav" data-id="-1" aria-label="Dia anterior" ${dia <= addDays(today(), -30) ? 'disabled' : ''}>${ic('chev', 16)}</button>
+    <span class="grow"><b>${passado ? `Marcando ${diaNome(dia)}` : 'Hoje'}</b><span class="tiny muted">${longDate(dia)}</span></span>
+    ${passado ? `<button class="btn-sm" data-act="habDiaNav" data-id="0">Voltar para hoje</button>` : `<button class="btn-sm ghost" data-act="habDiaNav" data-id="-1">Ontem</button>`}
+    <button class="icon-btn prox" data-act="habDiaNav" data-id="1" aria-label="Próximo dia" ${passado ? '' : 'disabled'}>${ic('chev', 16)}</button></div>`;
   return `<header class="top"><h1 class="serif">Hábitos</h1><button class="btn-sm" data-act="novoHabito">${ic('plus', 16)} Hábito</button></header>
-    ${ativos.length ? habitResumo() + `<div data-sort="habits" class="sort-list">${ativos.map(habitCard).join('')}</div>` : vazio}
+    ${ativos.length ? nav + habitResumo() + `<div data-sort="habits" class="sort-list">${ativos.map(habitCard).join('')}</div>` : vazio}
     ${pausados.length ? `<h3 class="eyebrow sec">Pausados · ${pausados.length}</h3><section class="card list">${pausados.map((h) => `<div class="w-row"><div class="grow"><strong>${esc(h.name)}</strong>
       <span class="tiny muted">pausado desde ${shortDate(h.pauses[h.pauses.length - 1].from)} · o histórico continua guardado</span></div>
       <button class="btn-sm" data-act="retomarHabito" data-id="${h.id}">Retomar</button>
@@ -87,11 +95,15 @@ Object.assign(ACT, {
   sugestaoHabito: (i) => { const [name, days, time, target] = SUGESTOES[i]; store.set('habits/' + uid(), { name, days, time, target: target || 1, color: HCORES[habits().length % HCORES.length], created: today() }); toast('Hábito criado'); },
   /* simples: liga/desliga; com contagem: +1 até o alvo, depois volta a 0 */
   marcarHabito: (id) => {
-    const h = { id, ...store.doc('habits/' + id) }, p = 'habitlog/' + today(), cur = store.doc(p) || { ids: {} }, t = h.target || 1;
+    const dia = S.page === 'habitos' ? habDia() : today(), h = { id, ...store.doc('habits/' + id) }, p = 'habitlog/' + dia, cur = store.doc(p) || { ids: {} }, t = h.target || 1;
     const v = hVal(h, cur.ids), nv = t > 1 ? (v >= t ? 0 : v + 1) : (v ? 0 : 1), done = nv >= t;
     store.set(p, { ...cur, ids: { ...cur.ids, [id]: t > 1 ? nv : !!nv } });
     if (done) { floatXP(`+${XP.habito} XP`); checkFullDay(); } else if (nv) haptic(8);
+    if (dia !== today() && done) toast(`${h.name}: marcado em ${diaNome(dia)}`);
   },
+  habOntem: () => { S.habDia = addDays(today(), -1); S.page = 'habitos'; S.lastPage = ''; render(); },
+  habDiaNav: (n) => { n = Number(n); const lim = addDays(today(), -30), d = n === 0 ? today() : addDays(habDia(), n);
+    S.habDia = d < lim ? lim : d > today() ? today() : d; S.lastPage = ''; render(); },
 });
 
 FORMS.habito = (v, f) => {

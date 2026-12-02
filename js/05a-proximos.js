@@ -3,6 +3,8 @@ function proximosPassos() {
   const t = today(), c = cfg(), out = [], add = (k, icon, cor, titulo, sub, act, id, page) => out.push({ k, icon, cor, titulo, sub, act, id, page });
   // hábitos de hoje que faltam
   const log = habitsDone(t), falta = habits().filter((h) => habitDueOn(h, t) && !hDone(h, log));
+  const ontem = addDays(t, -1), logO = habitsDone(ontem), faltaO = new Date().getHours() < 5 ? activeHabits().filter((h) => habitDueOn(h, ontem) && !hDone(h, logO)) : [];
+  if (faltaO.length) add('habitos', 'habit', AREAS.habitos[2], `Fechar o dia de ontem: ${plural(faltaO.length, 'hábito', 'hábitos')} sem marcar`, faltaO.slice(0, 3).map((h) => esc(h.name)).join(' · '), 'habOntem');
   if (falta.length) add('habitos', 'habit', AREAS.habitos[2], falta.length === 1 ? `Falta 1 hábito: ${falta[0].name}` : `Faltam ${falta.length} hábitos`, falta.slice(0, 3).map((h) => esc(h.name)).join(' · '), '', '', 'habitos');
   // devocional
   if (areaOn('devocional') && !devoOn(t)) {

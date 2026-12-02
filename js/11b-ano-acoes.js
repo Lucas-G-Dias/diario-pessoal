@@ -82,6 +82,10 @@ Object.assign(ACT, {
     if (!confirm(`O dia ${p[0] + 1} passa a ser ${dow(today()) === 0 ? 'amanhã' : 'hoje'} e o plano termina em ${shortDate(fim)} de ${fim.slice(0, 4)}. As leituras feitas continuam marcadas.`)) return;
     const c = anoCfg(); store.merge('plano/ano', { ancoras: [...c.ancoras.filter((a) => a.idx < p[0]), { idx: p[0], data: nextReading(today()) }] }); toast('Plano reorganizado');
   },
+  anoModo: () => { const ordem = anoCfg()?.ordem !== false;
+    openModal('Se eu perder um dia', `<div class="ano-modos">${[[true, 'Continuar de onde parei', 'Recomendado. A leitura que ficou para trás vira a de hoje e o plano segue na ordem, sem pular nada. O fim do plano anda junto.'],
+      [false, 'Manter as datas do calendário', 'Cada leitura fica presa ao seu dia. O que você perder fica "em aberto" para fazer quando puder.']].map(([v, t, d]) => `<button class="modo ${ordem === v ? 'on' : ''}" data-act="anoModoSet" data-id="${v}"><span class="radio"></span><span class="grow"><b>${t}</b><span class="tiny muted">${d}</span></span></button>`).join('')}</div>`); },
+  anoModoSet: (v) => { store.merge('plano/ano', { ordem: v === 'true' }); closeModal(); toast(v === 'true' ? 'O plano vai continuar de onde você parou' : 'O plano vai manter as datas'); },
   anoCalendario: () => { S.devTab = 'calendario'; S.page = 'devocional'; S.lastPage = ''; render(); },
   anoMes: (n) => { S.anoMes = shiftMonth(S.anoMes || today().slice(0, 7), Number(n)); if ($('#modal').open) openModal('Calendário do plano', anoCalHTML()); else render(); },
   anoLivros: () => { closeModal(); S.devTab = 'livros'; S.page = 'devocional'; S.lastPage = ''; render(); },

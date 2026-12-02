@@ -19,13 +19,26 @@ const firstApp = {}, lastApp = {};
 ANO.plan.forEach((d, i) => d.forEach(([b, a, z]) => { if (a === 1 && firstApp[b] === undefined) firstApp[b] = i; if (z === ANO.books[b][1]) lastApp[b] = i; }));
 
 /* datas de cada dia do plano, a partir das âncoras (reorganizar = nova âncora) */
+const datasDe = (ancoras) => { const anc = [...ancoras].sort((a, b) => a.idx - b.idx), out = [];
+  anc.forEach((a, k) => { const end = k + 1 < anc.length ? anc[k + 1].idx : ANO_N; let d = nextReading(a.data); for (let i = a.idx; i < end; i++) { out[i] = d; d = nextReading(addDays(d, 1)); } });
+  return out; };
+/* "na ordem" (padrão): se ficou leitura para trás, ela vira a de hoje e o plano anda junto; nada é pulado.
+   Não grava nada: é calculado a cada vez (a função de lembretes faz a mesma conta). */
+function anoAncoras() {
+  const c = anoCfg(), t = today(), anc = [...(c.ancoras || [])]; if (c.ordem === false || t < c.start) return anc;
+  let k = 0; while (k < ANO_N && anoDone(k)) k++; if (k >= ANO_N) return anc;
+  const base = datasDe(anc);
+  if (k > 0 && anoLog(k - 1).c === t && base[k - 1] < t) anc.push({ idx: k - 1, data: t }); // a de hoje já foi feita: a próxima fica para amanhã
+  else if (base[k] < t) anc.push({ idx: k, data: t });
+  return anc.filter((a, i, xs) => !xs.slice(i + 1).some((b) => b.idx === a.idx));
+}
 function anoDates() {
   const c = anoCfg(); if (!c) return [];
-  const ck = 'ano|' + JSON.stringify(c.ancoras); if (STATS.has(ck)) return STATS.get(ck);
-  const anc = [...c.ancoras].sort((a, b) => a.idx - b.idx), out = [];
-  anc.forEach((a, k) => { const end = k + 1 < anc.length ? anc[k + 1].idx : ANO_N; let d = nextReading(a.data); for (let i = a.idx; i < end; i++) { out[i] = d; d = nextReading(addDays(d, 1)); } });
-  STATS.set(ck, out); return out;
+  const ck = 'anoDatas|' + today(); if (STATS.has(ck)) return STATS.get(ck); // STATS zera a cada gravação
+  const out = datasDe(anoAncoras()); STATS.set(ck, out); return out;
 }
+/* leitura que ficou para trás e foi trazida para hoje (para avisar no cartão) */
+const anoAtrasoDe = (i) => { const c = anoCfg(); if (!c || c.ordem === false) return null; const d = datasDe(c.ancoras || [])[i]; return d && d < today() ? d : null; };
 const anoIdxOn = (d) => anoDates().indexOf(d);
 function anoPending() { const ds = anoDates(), t = today(), out = []; for (let i = 0; i < ANO_N; i++) if (ds[i] < t && !anoDone(i)) out.push(i); return out; }
 function anoFeitos() { let n = 0; for (let i = 0; i < ANO_N; i++) if (anoDone(i)) n++; return n; }
@@ -52,14 +65,15 @@ function anoCard() {
   let corpo;
   if (t < c.start) corpo = `<span class="eyebrow">Começa ${c.start === addDays(t, 1) ? 'amanhã' : 'em ' + shortDate(c.start)}</span><strong class="lg">${anoRefs(0)}</strong><button class="btn-sm" data-act="anoAbrir" data-id="0">Ver o primeiro dia</button>`;
   else if (dow(t) === 0) corpo = `<span class="eyebrow">Domingo · revisão da semana</span><strong class="lg">Revisão, culto e oração</strong>${store.doc('anodom/' + t)?.c ? `<span class="tag ok">${ic('check', 12)} concluído</span>` : ''}<button class="btn-sm" data-act="anoDomingo" data-id="${t}">Abrir o domingo</button>`;
-  else if (i >= 0) { const L = anoLog(i); corpo = `<span class="eyebrow">Hoje · dia ${i + 1} de ${ANO_N}</span><strong class="lg">${anoRefs(i)}</strong><span class="tiny muted">${psLabel(psOf(i))} · ${pvLabel(pvOf(t))}</span>
+  else if (i >= 0) { const L = anoLog(i); const atr = !L.c && anoAtrasoDe(i); corpo = `<span class="eyebrow">Hoje · dia ${i + 1} de ${ANO_N}</span><strong class="lg">${anoRefs(i)}</strong><span class="tiny muted">${psLabel(psOf(i))} · ${pvLabel(pvOf(t))}</span>
+    ${atr ? `<span class="tiny ano-segue">${ic('chev', 11)} Continuando de onde você parou (era a leitura de ${shortDate(atr)})</span>` : ''}
     ${L.c ? `<span class="tag ok">${ic('check', 12)} devocional feito</span>` : `<button class="btn-sm" data-act="anoAbrir" data-id="${i}">${ic('play', 13)} Abrir o devocional de hoje</button>`}`; }
   else corpo = f >= ANO_N ? '<strong class="lg">Você leu a Bíblia inteira!</strong>' : `<strong class="lg">Próxima leitura: ${anoRefs(Math.max(0, ds.findIndex((d) => d > t)))}</strong>`;
   return `<section class="card ano"><div class="ano-top">${ringH}<div class="grow">${corpo}</div></div>
     ${vs ? `<p class="vsem"><span class="eyebrow">Versículo da semana</span>${esc(vs)}</p>` : ''}
     ${pend.length ? `<div class="ano-pend"><b>${pend.length === 1 ? '1 leitura em aberto' : pend.length + ' leituras em aberto'}</b><span class="tiny muted">Faça quando puder, ou reorganize: o plano recomeça de hoje e o fim se ajusta.</span>
       <div class="row-gap"><button class="link" data-act="anoAbrir" data-id="${pend[0]}">Fazer ${shortDate(ds[pend[0]])}</button><button class="link" data-act="anoReorganizar">Reorganizar a partir de hoje</button></div></div>` : ''}
-    <div class="row-gap"><button class="link" data-act="anoCalendario">Calendário</button><button class="link" data-act="anoLivros">Livros</button><button class="link" data-act="trocarPlano">Trocar plano</button></div>
+    <div class="row-gap"><button class="link" data-act="anoCalendario">Calendário</button><button class="link" data-act="anoLivros">Livros</button><button class="link" data-act="anoModo">Se eu perder um dia</button><button class="link" data-act="trocarPlano">Trocar plano</button></div>
     <span class="tiny muted">Termina em ${longDate(ds[ANO_N - 1]).replace(/^[^,]+, /, '')} ${ds[ANO_N - 1].slice(0, 4)}</span></section>`;
 }
 

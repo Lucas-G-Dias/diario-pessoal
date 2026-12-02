@@ -50,13 +50,14 @@ function loginView() {
   return `<main class="login enter">${LOGO(88)}<h1>${APP}</h1>
     <p class="muted">Hábitos, treino, leitura, fé e escrita.<br>Um dia de cada vez.</p>
     <form class="card" data-form="login"><label>E-mail<input name="email" type="email" required autocomplete="email"></label>
-    <label>Senha<input name="password" type="password" required minlength="6" autocomplete="${criar ? 'new-password' : 'current-password'}"></label>
+    <label>Senha<input name="password" type="password" required minlength="${criar ? 8 : 6}" autocomplete="${criar ? 'new-password' : 'current-password'}">${criar ? '<span class="tiny muted">Pelo menos 8 caracteres, com letras e números.</span>' : ''}</label>
     <p class="err" role="alert">${esc(S.authErr || '')}</p><button class="btn wide">${criar ? 'Criar conta' : 'Entrar'}</button>
     <div class="row-between"><button type="button" class="link" data-act="trocarLogin">${criar ? 'Já tenho conta' : 'Criar conta'}</button>${criar ? '' : '<button type="button" class="link" data-act="esqueci">Esqueci a senha</button>'}</div></form></main>`;
 }
 
 FORMS.login = async (v) => {
   S.authErr = '';
+  if (S.authMode === 'criar' && (v.password.length < 8 || !/[a-z]/i.test(v.password) || !/\d/.test(v.password))) { S.authErr = 'Use uma senha com pelo menos 8 caracteres, com letras e números.'; render(); return; }
   const fn = S.authMode === 'criar' ? sb.auth.signUp({ email: v.email, password: v.password }) : sb.auth.signInWithPassword({ email: v.email, password: v.password });
   const { data, error } = await fn;
   if (error) { S.authErr = erroAuth(error); render(); return; }
@@ -99,7 +100,7 @@ document.addEventListener('pointerdown', (e) => { S.tap = { x: e.clientX, y: e.c
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-act]'), p = e.target.closest('[data-page]');
   if (a && ACT[a.dataset.act]) { e.preventDefault(); if (a.disabled) return; ACT[a.dataset.act](a.dataset.id, a); return; }
-  if (p) { closeModal(); S.page = p.dataset.page; history.replaceState(null, '', '#' + S.page); render(); }
+  if (p) { closeModal(); if (p.dataset.page !== 'habitos') S.habDia = null; S.page = p.dataset.page; history.replaceState(null, '', '#' + S.page); render(); }
 });
 document.addEventListener('change', (e) => { const el = e.target.closest('[data-chg]'); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el); });
 document.addEventListener('input', (e) => { const el = e.target.closest('[data-inp]'); if (el && CHG[el.dataset.inp]) CHG[el.dataset.inp](el); });
