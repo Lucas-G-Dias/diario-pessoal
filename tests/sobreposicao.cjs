@@ -27,7 +27,7 @@ const PAGES = ['inicio', 'habitos', 'treino', 'leitura', 'devocional', 'escrita'
   const report = [];
   const telas = [...PAGES.filter((x) => x !== 'devocional').map((x) => [x]), ['devocional', 'hoje'], ['devocional', 'plano'], ['devocional', 'oracao']];
   for (const w of WIDTHS) {
-    await p.setViewportSize({ width: w, height: w < 800 ? 860 : 900 });
+    await p.setViewportSize({ width: w, height: w < 800 ? 860 : w === 1280 ? 720 : w === 1024 ? 680 : 900 });
     for (const [pg, tab] of telas) {
       await p.evaluate(([x, t]) => { closeModal(); document.getElementById('tour')?.remove(); if (t) S.devTab = t; S.page = x; S.lastPage = ''; render(); }, [pg, tab]); await p.waitForTimeout(120);
       const r = await p.evaluate(() => {
@@ -43,6 +43,13 @@ const PAGES = ['inicio', 'habitos', 'treino', 'leitura', 'devocional', 'escrita'
             out.push(nome(e1) + ' × ' + nome(e2));
           }
         }
+        /* cartões encostados ou um por cima do outro (bordas) */
+        const cards = [...document.querySelectorAll('main .card')].filter((e) => e.offsetParent && !e.closest('dialog')).map((e) => [e, e.getBoundingClientRect()]);
+        for (let a = 0; a < cards.length; a++) for (let c = a + 1; c < cards.length; c++) { const [e1, b1] = cards[a], [e2, b2] = cards[c]; if (e1.contains(e2) || e2.contains(e1)) continue;
+          const hx = Math.min(b1.right, b2.right) - Math.max(b1.left, b2.left), dy = Math.max(b2.top - b1.bottom, b1.top - b2.bottom), dx = Math.max(b2.left - b1.right, b1.left - b2.right), vy = Math.min(b1.bottom, b2.bottom) - Math.max(b1.top, b2.top);
+          if ((hx > 20 && dy < 8) || (vy > 20 && dx < 8 && dx > -9999 && hx <= 20)) out.push('cartões colados: ' + (e1.className.split(' ').slice(0, 3).join('.')) + ' / ' + (e2.className.split(' ').slice(0, 3).join('.'))); }
+        /* barra lateral cortando itens */
+        const side = document.querySelector('.side'); if (side && getComputedStyle(side).display !== 'none' && side.scrollHeight > side.clientHeight + 2) out.push('barra lateral não cabe na altura: ' + side.scrollHeight + ' > ' + side.clientHeight);
         return [...new Set(out)].slice(0, 5);
       });
       if (r.length) report.push(`${w}px ${pg}${tab ? '/' + tab : ''}: ${r.join(' | ')}`);

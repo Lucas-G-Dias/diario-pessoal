@@ -5,7 +5,8 @@
 .page.pg-inicio { display: block; }
 .bento { display: grid; gap: 14px; }
 .bento > .par { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
-.bloco { margin: 0; position: relative; overflow: hidden; padding: 16px 16px 18px; }
+.bloco { position: relative; overflow: hidden; padding: 16px 16px 18px; }
+.bento > .card, .ano-topo > .card, .ano-baixo > .card, .painel-dia .card { margin: 0; }
 .bloco > * { position: relative; }
 .bloco.feito { border-color: color-mix(in srgb, var(--brand) 32%, var(--stroke)); }
 .bloco.feito::before { content: ''; position: absolute; top: -45%; right: -35%; width: 80%; aspect-ratio: 1; pointer-events: none;
@@ -139,12 +140,13 @@
 .meta-form:has(input[name=tipo][value=numero]:checked) .so-numero { display: block; }
 .meta-form:has(input[name=tipo][value=etapas]:checked) .so-etapas { display: block; }
 @media (min-width: 1024px) {
-  .ano-topo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: 18px; margin-bottom: 18px; }
+  .ano-topo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: 18px; margin-bottom: 0; }
+  .ano-areas { margin-bottom: 0; } .ano-topo, .ano-baixo { margin-bottom: 0; }
   .ano-baixo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
   .ano-baixo > .curto { grid-column: 1 / -1; }
   .ano-areas { columns: 2 340px; margin-bottom: 18px; }
   .meses { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .page.pg-meuano { display: block; }
+
 }
 /* alça de arrastar com faixa própria no topo (não cobre o título) */
 .card:has(> .drag), .ficha:has(> .drag) { padding-top: 30px; }
@@ -190,3 +192,14 @@
 .meta-forte { display: grid; gap: 3px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--fill); font-size: .82rem; }
 .meta-forte-f { margin-top: 6px; padding: 12px 14px 2px; border-radius: 14px; background: var(--fill); }
 @media (min-width: 1024px) { .passos-ano { margin-bottom: 18px; } }
+@media (min-width: 1024px) {
+  /* o cartão do dia não encosta nos blocos (a regra geral zera a margem dos cartões da página) */
+  .page[class*=pg-] > .card.bloco.hoje { margin-bottom: 18px; }
+  /* barra lateral: nunca corta itens; em telas baixas esconde o versículo e aperta o espaçamento */
+  .side { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; } .side::-webkit-scrollbar { display: none; }
+}
+@media (min-width: 1024px) and (max-height: 960px) { .side .side-note { display: none; } .side .side-foot { margin-top: auto; } }
+@media (min-width: 1024px) and (max-height: 760px) { .side .side-i { padding-top: 6px; padding-bottom: 6px; } .side .side-t { padding-top: 8px; } }
+@media (min-width: 1024px) and (max-height: 760px) { .side .side-t { padding: 6px 12px 2px; } .side .brand { padding-bottom: 6px; } .side .me { padding-top: 6px; padding-bottom: 6px; } }
+@media (min-width: 1024px) and (max-height: 700px) { .side .me { display: none; } }
+@media (min-width: 1024px) { .page[class*=pg-] > .card.passos-ano { margin-bottom: 18px; } }
