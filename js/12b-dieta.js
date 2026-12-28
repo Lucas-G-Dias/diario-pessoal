@@ -79,6 +79,7 @@ VIEWS.dieta = () => {
       ${progressBar(rs.length ? marcadas / rs.length : 0, 'dieta')}
       <div class="tl">${rs.length ? refsTimeline(t) : '<p class="tiny muted">Nenhuma refeição para hoje. Toque em "Editar plano" para montar o seu.</p>'}</div>
       <p class="tiny muted tl-dica">Toque numa refeição para anotar ou ajustar. Para apagar ou trocar refeições, use "Editar plano".</p></section>`}
+    ${cardDesvios()}
     ${aguaCard(true)}
     <section class="card"><span class="eyebrow">Últimas 4 semanas</span><div class="hgrid dieta-g" aria-hidden="true">${grade}</div>
       <div class="cal-leg tiny muted"><span><i class="l4"></i>80% ou mais</span><span><i class="l2"></i>50–79%</span><span><i class="l1"></i>menos de 50%</span></div>
@@ -93,7 +94,7 @@ Object.assign(ACT, {
     if (!store.doc('config/dieta')) store.set('config/dieta', { ...dietaCfg(), desde: t }, true);
     store.set('dietalog/' + t, { ...L, r }); if (novo === 'ok') floatXP(); else if (novo) haptic(10);
     if (novo && refsDoDia(t).every((x) => r[x.id])) { const a = adesaoDia(t); if (a.pct >= 0.8) { confetti(60); toast(`Dia na dieta! ${Math.round(a.pct * 100)}% de adesão`); } }
-    if ($('#modal').open && S.refAberta === id) ACT.refAbrir(id);
+    if (novo === 'fora' || novo === 'pulei') ACT.dietaDetalhe(id); else if ($('#modal').open && S.refAberta === id) ACT.refAbrir(id);
     checkFullDay();
   },
 });

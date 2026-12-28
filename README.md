@@ -35,6 +35,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `js/12f-estudos-acoes.js` | Estudos: criar matéria, começar/terminar sessão com "teste-se" (`lembrei`), marcar revisão, aviso de pausa `tickEstudo()` (chamado no relógio de 16-boot.js) |
 | `js/12g-trabalho.js` | Trabalho (`VIEWS.trabalho`): frentes (`empresas/`: empresa, projeto, ministério), registros (`trabalho/`), cronômetro (`session/trabalho`), escolha do tempo `tempoChips()` (Livre, Pomodoro 25/5, 30 min a 2h; fecha sozinho no fim), relatório `relatorioTempo()` por dia/semana/mês/ano (também usado em Estudos), bloco `tileTrabalho()` no Início |
 | `js/12h-trabalho-acoes.js` | Trabalho: criar frente, começar/parar/trocar, lançar tempo à mão, `tickTrabalho()` (fim do tempo e avisos do Pomodoro) |
+| `js/12i-dieta-desvios.js` | Dieta: ao marcar fora do plano ou pulei, janela "o que foi diferente / o que aconteceu" (`dietaDetalhe`, atalhos `MOTIVOS_DIETA`, `dietalog/<dia>.motivos` e `.notas`); cartão "Onde estou escapando" (`cardDesvios()`, 30 dias) |
 | `js/12-escrita.js` | diário: humor, gratidão, pergunta do dia, contagem de palavras |
 | `js/13-metas.js` | metas (repetem por semana/mês/ano), `statsOf(período)`, relatório mês a mês, barras de 6 meses |
 | `js/13b-meu-ano.js` | Meu <ano> (`VIEWS.meuano`, `anoPlano()`: de novembro em diante planeja o ano seguinte): palavra do ano, áreas em bolhas (`mapaFoco`), metas do ano automáticas/número/etapas (`progressoMeta`, `FONTES`, `SUG_ANO`), 12 meses, revisão por trimestre (`planos/<ano>`) |

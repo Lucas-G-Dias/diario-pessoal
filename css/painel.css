@@ -235,3 +235,15 @@
 .tempo-chips button { padding: 6px 11px; border-radius: 999px; background: var(--fill); font-size: .8rem; font-weight: 600; color: var(--muted); }
 .tempo-chips button.on { background: var(--ink); color: var(--paper-solid); }
 .est-q { display: block; margin-top: 12px; } .est-go { width: 100%; justify-content: center; }
+/* dieta: o que foi diferente */
+.motivos { margin: 4px 0 14px; } .motivos .chip-op { margin: 0; cursor: pointer; position: relative; }
+.motivos .chip-op input { position: absolute; opacity: 0; pointer-events: none; }
+.motivos .chip-op span { display: block; padding: 8px 13px; border-radius: 999px; background: var(--fill); font-size: .86rem; font-weight: 600; }
+.motivos .chip-op input:checked + span { background: var(--ink); color: var(--paper-solid); } .motivos .chip-op input:focus-visible + span { outline: 2px solid var(--brand); }
+.ref-nm { display: flex; flex-direction: column; min-width: 0; }
+.ref-nota { text-align: left; font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; padding: 1px 0; }
+.ref-nota.vazia { color: var(--brand); font-weight: 600; }
+.desv-g { display: grid; gap: 10px; margin: 6px 0 4px; } .desv-g .hab-chips { margin-top: 6px; }
+.chip.mini { padding: 5px 10px; font-size: .78rem; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.desv-l { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; } .desv-l li { display: flex; gap: 10px; align-items: flex-start; font-size: .86rem; }
+.desv-l .grow { gap: 2px; } .desv-p { width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-top: 6px; flex: none; }

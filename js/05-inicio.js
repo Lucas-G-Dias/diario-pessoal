@@ -65,7 +65,7 @@ function tileRefeicoes() {
   const L = dietaLog(t), feitas = rs.filter((r) => L.r[r.id]).length, prox = proximaRefeicao();
   return `<section class="card bloco ${feitas === rs.length ? 'feito' : ''}">${tileHead('food', AREAS.dieta[2], 'Refeições', `${feitas}/${rs.length}`, 'dieta')}
     <div class="ref-lista">${rs.map((r) => { const s = L.r[r.id];
-      return `<div class="ref-l ${s ? 'st-' + s : ''} ${prox?.id === r.id && !s ? 'prox' : ''}"><span class="bl-m">${r.hora}</span><span class="grow">${esc(r.nome)}</span>
+      return `<div class="ref-l ${s ? 'st-' + s : ''} ${prox?.id === r.id && !s ? 'prox' : ''}"><span class="bl-m">${r.hora}</span><span class="grow ref-nm">${esc(r.nome)}${(s === 'fora' || s === 'pulei') && (L.notas?.[r.id] || L.motivos?.[r.id]) ? `<button class="ref-nota" data-act="dietaDetalhe" data-id="${r.id}">${esc(L.motivos?.[r.id] || '')}${L.motivos?.[r.id] && L.notas?.[r.id] ? ' · ' : ''}${esc(L.notas?.[r.id] || '')}</button>` : (s === 'fora' || s === 'pulei') ? `<button class="ref-nota vazia" data-act="dietaDetalhe" data-id="${r.id}">+ anotar</button>` : ''}</span>
         <span class="ref-bts">${Object.entries(ST_DIETA).map(([k, [n, ico, cor]]) => `<button class="${s === k ? 'on' : ''}" style="--bc:${cor}" data-act="dietaMarcar" data-id="${r.id}:${k}" aria-label="${esc(r.nome)}: ${n}" title="${n}">${ic(ico, 13)}</button>`).join('')}</span></div>`; }).join('')}</div></section>`;
 }
 
