@@ -122,7 +122,7 @@ function lendoMini() {
 VIEWS.inicio = () => {
   const on = cfg().inicio, dieta = areaOn('dieta');
   /* três colunas montadas de propósito no computador; no celular vira uma lista na ordem do número (água e leitura lado a lado) */
-  const A = [[1, on.habitos && tileHabitos()], [2, on.top3 && tileTop3()], [6, on.estudos && areaOn('estudos') && tileEstudos()], [9, on.linha && tileLinha()]];
+  const A = [[0, on.trabalho !== false && tileTrabalho()], [1, on.habitos && tileHabitos()], [2, on.top3 && tileTop3()], [6, on.estudos && areaOn('estudos') && tileEstudos()], [9, on.linha && tileLinha()]];
   const ag = on.agua && dieta, le = on.leitura && areaOn('leitura'), par = ag && le ? 'meio' : '';
   const B = [[3, ag && tileAgua(), par], [4, le && tileLeitura(), par], [5, on.dieta && dieta && tileRefeicoes()]];
   const C = [[6, on.devocional && areaOn('devocional') && tileDevocional()], [7, on.treino && areaOn('treino') && tileTreino()], [8, on.checkin && tileCheckin()]];

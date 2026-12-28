@@ -1,6 +1,6 @@
 /* ============ Apagar com escolha: um dia ou um período, só as áreas marcadas; marcar ou desmarcar um dia passado do hábito ============ */
 const APAGAR_AREAS = [['habitos', 'Hábitos marcados', 'habit'], ['leitura', 'Páginas lidas', 'book'], ['treino', 'Treinos', 'gym'],
-  ['devocional', 'Devocionais e capítulos', 'cross'], ['escrita', 'Diário', 'pen'], ['estudos', 'Sessões de estudo', 'school'], ['dieta', 'Refeições e água', 'food'], ['saude', 'Medidas e exames', 'pulse']];
+  ['devocional', 'Devocionais e capítulos', 'cross'], ['escrita', 'Diário', 'pen'], ['estudos', 'Sessões de estudo', 'school'], ['trabalho', 'Horas de trabalho', 'briefcase'], ['dieta', 'Refeições e água', 'food'], ['saude', 'Medidas e exames', 'pulse']];
 const entreDatas = (d, de, ate) => !!d && d >= de && d <= ate;
 
 /* tudo o que existe no período, nas áreas escolhidas: [{ area, path, txt, keys? }] */
@@ -19,6 +19,7 @@ function registrosEntre(de, ate, areas) {
     if (keys.length) out.push({ area: 'devocional', path: 'bible/main', keys, txt: plural(keys.length, 'capítulo lido', 'capítulos lidos') });
   }
   if (A.has('escrita')) { porCampo('journal', 'escrita', (d) => plural(d.words || 0, 'palavra', 'palavras')); porDia('dia', 'escrita', () => 'top 3, uma linha e check-in'); }
+  if (A.has('trabalho')) porCampo('trabalho', 'trabalho', (d) => `${fmtHoras(d.min || 0)} · ${esc(nomeEmp(d.empresa))}`);
   if (A.has('estudos')) porCampo('estudo', 'estudos', (d) => `${d.min || 0} min${d.topico ? ' · ' + esc(d.topico) : ''}`);
   if (A.has('dieta')) porDia('dietalog', 'dieta', (d) => { const n = Object.keys(d.r || {}).length, ml = d.ml ?? (d.agua || 0) * 250; return [n ? plural(n, 'refeição', 'refeições') : '', ml ? litros(ml) + ' de água' : ''].filter(Boolean).join(' · ') || 'registro vazio'; });
   if (A.has('saude')) { porCampo('medidas', 'saude', (d) => (d.peso ? `peso ${fmt(d.peso)} kg` : 'medidas')); porCampo('exames', 'saude', (d) => esc(d.lab || 'exame')); }

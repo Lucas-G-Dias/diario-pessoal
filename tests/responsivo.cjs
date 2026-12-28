@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const OUT = process.argv[2] || '/tmp'; // pasta para os prints (opcional)
 const URL_APP = process.argv[3] || 'http://localhost:8765/';
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440];
-const PAGES = ['inicio', 'habitos', 'treino', 'leitura', 'devocional', 'escrita', 'saude', 'dieta', 'semana', 'metas', 'conquistas', 'menu', 'ajustes', 'ano', 'sessao', 'meuano', 'estudos'];
+const PAGES = ['inicio', 'habitos', 'treino', 'leitura', 'devocional', 'escrita', 'saude', 'dieta', 'semana', 'metas', 'conquistas', 'menu', 'ajustes', 'ano', 'sessao', 'meuano', 'estudos', 'trabalho'];
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 860 } });
   const errs = []; p.on('pageerror', (e) => errs.push('pageerror ' + e.message));

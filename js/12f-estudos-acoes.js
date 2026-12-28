@@ -9,13 +9,14 @@ Object.assign(ACT, {
   materiaNova: () => openModal('Nova matéria', formMateria()),
   materiaEditar: (id) => { const m = store.doc('materias/' + id); if (m) openModal('Editar matéria', formMateria({ id, ...m })); },
   materiaApagar: (id) => { if (!confirm('Apagar esta matéria? As sessões já feitas continuam no histórico.')) return; store.del('materias/' + id); closeModal(); },
-  /* "materia:alvo" — sem matéria pergunta qual */
-  estudoComecar: (k = '') => {
-    const [mat, alvo] = String(k).split(':'), ms = materias();
-    if (!mat && ms.length) return openModal('O que vai estudar?', `<div class="guia-lista">${ms.map((m) => `<button class="guia-item" data-act="estudoComecar" data-id="${m.id}:${alvo || 25}"><span class="mat-c" style="--c:${m.cor}"></span><b class="grow">${esc(m.nome)}</b>${ic('play', 14)}</button>`).join('')}
-      <button class="guia-item" data-act="estudoComecar" data-id="livre:${alvo || 25}"><span class="mat-c"></span><b class="grow">Estudo livre</b>${ic('play', 14)}</button></div>`);
-    closeModal(); S.estudoAvisado = false; store.set('session/estudo', { materia: mat === 'livre' ? '' : mat, start: Date.now(), alvo: Number(alvo ?? 25) || 0 });
-    haptic(20); toast(alvo === '0' ? 'Cronômetro ligado. Bom estudo!' : `Bom estudo! Aviso em ${alvo || 25} minutos para a pausa.`);
+  /* começa na matéria com o tempo escolhido (estTempo); sem matéria pergunta qual */
+  estudoComecar: (mat = '') => {
+    const ms = materias();
+    if (!mat && ms.length) return openModal('O que vai estudar?', `<p class="tiny muted">Tempo: ${TEMPOS.find(([v]) => v === tempoEsc('estTempo'))?.[1] || 'Livre'}</p>${tempoChips('estTempo')}<div class="guia-lista">${ms.map((m) => `<button class="guia-item" data-act="estudoComecar" data-id="${m.id}"><span class="mat-c" style="--c:${m.cor}"></span><b class="grow">${esc(m.nome)}</b>${ic('play', 14)}</button>`).join('')}
+      <button class="guia-item" data-act="estudoComecar" data-id="livre"><span class="mat-c"></span><b class="grow">Estudo livre</b>${ic('play', 14)}</button></div>`);
+    closeModal(); S.estudoAvisado = false; S.estAvisos = 0; const t = tempoDe('estTempo');
+    store.set('session/estudo', { materia: mat === 'livre' ? '' : mat, start: Date.now(), ...t }); haptic(20);
+    toast(t.alvo ? `${fmtHoras(t.alvo)} de ${nomeMat(mat === 'livre' ? '' : mat)}. No fim, abre o "teste-se".` : t.pomo ? 'Pomodoro: aviso a cada 25 min para a pausa.' : 'Cronômetro ligado. Bom estudo!');
   },
   estudoDescartar: () => { if (confirm('Descartar esta sessão sem salvar?')) store.del('session/estudo'); },
   estudoParar: () => { const s = estudoSess(); if (!s) return; const min = Math.max(1, Math.round((Date.now() - s.start) / 60000));
@@ -32,8 +33,11 @@ Object.assign(FORMS, {
     store.set('estudo/' + uid(), { date: today(), fim: `${pad(agora.getHours())}:${pad(agora.getMinutes())}`, materia: s.materia || '', min: clamp(Number(String(v.min).replace(/\D/g, '')) || 1, 1, 600), topico: (v.topico || '').trim(), lembrei: (v.lembrei || '').trim(), semRev: !v.rev, revs: {} }, true);
     store.del('session/estudo'); closeModal(); confetti(40); toast(v.rev ? 'Sessão salva. Primeira revisão amanhã.' : 'Sessão salva.'); checkFullDay(); },
 });
-/* a cada segundo (relógio de 16-boot.js): avisa quando chega a hora da pausa */
+/* a cada segundo (relógio de 16-boot.js): com tempo definido, no fim abre o "Fim da sessão"; no Pomodoro avisa a cada 25 min */
 function tickEstudo() {
-  const s = estudoSess(); if (!s || !s.alvo || S.estudoAvisado || Date.now() - s.start < s.alvo * 60000) return;
-  S.estudoAvisado = true; haptic([200, 100, 200]); confetti(30); toast(`${s.alvo} minutos! Faça uma pausa de 5 e volte, ou termine a sessão.`);
+  const s = estudoSess(); if (!s) return;
+  if (s.alvo && !S.estudoAvisado && Date.now() >= s.start + s.alvo * 60000) { S.estudoAvisado = true; haptic([200, 100, 200]); confetti(30); ACT.estudoParar();
+    const m = document.querySelector('form[data-form=estudoFim] [name=min]'); if (m) m.value = s.alvo; toast(`${fmtHoras(s.alvo)} de estudo! Agora o teste-se.`); return; }
+  if (!s.pomo) return; const n = Math.floor((Date.now() - s.start) / 1500000);
+  if (n > (S.estAvisos || 0)) { S.estAvisos = n; haptic([200, 100, 200]); toast(`${25 * n} min de foco. Pausa de 5 minutos e volte.`); }
 }

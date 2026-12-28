@@ -15,7 +15,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `js/04a-grafico.js` | `lineChart()` gráfico de linha interativo (toque/mouse mostra o ponto), usado em Saúde e exercícios |
 | `js/05-inicio.js` | Início em mosaico (`.bento` de blocos `.card.bloco`, cabeçalho `tileHead()`): o dia (anel da missão + sequência), hábitos, Top 3, água (copo), leitura (−/+), refeições, devocional com versículo, treino, humor e energia, uma linha por dia (`dia/<data>`); liga/desliga em `config/main.inicio` |
 | `js/06-habitos.js` | hábitos simples e com contagem, força do hábito, % hoje/7 dias/mês, pausar/retomar; campos `ancora` (gatilho "depois de…"), `minima` (versão mínima) e `porque` |
-| `js/06a-habitos-guia.js` | assistente de hábitos (`LIB_HAB` por área, com versão mínima, gatilho e porquê), dicas de como criar hábito, `falhouOntem()` para o aviso "não deixe falhar duas vezes" |
+| `js/06a-habitos-guia.js` | aba Biblioteca de Hábitos (`bibliotecaHab()`, 1 toque adiciona) e Personalizado (`proprioHab()`); assistente de hábitos (`LIB_HAB` por área, com versão mínima, gatilho e porquê), dicas de como criar hábito, `falhouOntem()` para o aviso "não deixe falhar duas vezes" |
 | `js/07-treino.js` | biblioteca `EXS`, 1RM (Epley), histórico por exercício, séries por músculo, recordes, aba Treino |
 | `js/07a-animacoes.js` | boneco animado (SVG) por padrão de movimento (`MOV`, `EX_MOV`) e dicas de execução |
 | `js/08a-treino-mais.js` | preferências por exercício (`config/exprefs`: descanso, faixa, anotação), sugestão de carga (progressão dupla), editar treino salvo |
@@ -33,6 +33,8 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `js/12d-agua.js` | Água: ml do dia em `dietalog/<dia>` (`ml`, `goles` com hora; antigo `agua` em copos de 250 ml), meta e botões rápidos em `config/dieta` (`aguaMl`, `aguaRapido`), `aguaCard()` no Início e na Dieta, desfazer, quantidade personalizada (aceita vírgula) |
 | `js/12e-estudos.js` | Estudos (`VIEWS.estudos`): matérias (`materias/`), sessões (`estudo/`) com cronômetro (`session/estudo`), revisões espaçadas em 1, 3, 7, 14 e 30 dias (`revisoesHoje()`), bloco `tileEstudos()` no Início |
 | `js/12f-estudos-acoes.js` | Estudos: criar matéria, começar/terminar sessão com "teste-se" (`lembrei`), marcar revisão, aviso de pausa `tickEstudo()` (chamado no relógio de 16-boot.js) |
+| `js/12g-trabalho.js` | Trabalho (`VIEWS.trabalho`): frentes (`empresas/`: empresa, projeto, ministério), registros (`trabalho/`), cronômetro (`session/trabalho`), escolha do tempo `tempoChips()` (Livre, Pomodoro 25/5, 30 min a 2h; fecha sozinho no fim), relatório `relatorioTempo()` por dia/semana/mês/ano (também usado em Estudos), bloco `tileTrabalho()` no Início |
+| `js/12h-trabalho-acoes.js` | Trabalho: criar frente, começar/parar/trocar, lançar tempo à mão, `tickTrabalho()` (fim do tempo e avisos do Pomodoro) |
 | `js/12-escrita.js` | diário: humor, gratidão, pergunta do dia, contagem de palavras |
 | `js/13-metas.js` | metas (repetem por semana/mês/ano), `statsOf(período)`, relatório mês a mês, barras de 6 meses |
 | `js/13b-meu-ano.js` | Meu <ano> (`VIEWS.meuano`, `anoPlano()`: de novembro em diante planeja o ano seguinte): palavra do ano, áreas em bolhas (`mapaFoco`), metas do ano automáticas/número/etapas (`progressoMeta`, `FONTES`, `SUG_ANO`), 12 meses, revisão por trimestre (`planos/<ano>`) |
@@ -74,7 +76,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 - Personalização, perfil e recomeçar valem igual no celular e no computador (mesmos dados, mesmo `config/main`).
 - Caminhos: `config/main`, `config/seen`, `books/`, `quotes/`, `reading/<data>`, `habits/`, `habitlog/<data>`, `workouts/`, `routines/`,
   `exercises/`, `session/treino`, `session/leitura`, `goals/`, `devos/`, `bible/main`, `prayers/`, `journal/`, `covers/`, `config/foto`,
-  `plano/ano`, `anolog/<dia>`, `anodom/<data>`, `session/ano`, `config/exprefs`, `medidas/`, `exames/`, `semana/<segunda>`, `config/dieta`, `dietalog/<dia>`, `dia/<data>`, `planos/<ano>` (com `retro` e metas com `porque`, `obstaculo`, `seEntao`, `passo`, `tri`), `livlog/<i>`, `materias/`, `estudo/`, `session/estudo`.
+  `plano/ano`, `anolog/<dia>`, `anodom/<data>`, `session/ano`, `config/exprefs`, `medidas/`, `exames/`, `semana/<segunda>`, `config/dieta`, `dietalog/<dia>`, `dia/<data>`, `planos/<ano>` (com `retro` e metas com `porque`, `obstaculo`, `seEntao`, `passo`, `tri`), `livlog/<i>`, `materias/`, `estudo/`, `session/estudo`, `empresas/`, `trabalho/`, `session/trabalho`.
 - Número digitado pela pessoa (litros, quilos): campo `type="text" inputmode="decimal"` e troca de vírgula por ponto, porque no Brasil se digita "0,4".
 - Dieta: refeição nova guarda `desde` (só conta a partir do dia em que entrou); apagar guarda `ate` (some do plano, histórico continua); dia na dieta = adesão de 80% ou mais.
 - Plano anual "na ordem" (padrão; `plano/ano.ordem === false` mantém as datas): a primeira leitura não feita que ficou para trás vira a de hoje (`anoAncoras()` calcula âncoras virtuais, nada é gravado); `lembretes/index.ts` faz a mesma conta.

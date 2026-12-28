@@ -50,14 +50,19 @@ function habitCard(h, i) {
 
 VIEWS.habitos = () => {
   const ativos = activeHabits(), pausados = habits().filter((h) => h.paused);
-  const vazio = `<div class="card empty"><em class="serif lg">Nenhum hábito ativo.</em><p class="muted">Comece com 1 a 3. O assistente mostra hábitos com versão mínima e gatilho:</p><button class="btn" data-act="guiaHabitos">${ic('sparkle', 14)} Escolher com ajuda</button><p class="muted">Ou toque para adicionar:</p>
-    <div class="hab-chips center">${SUGESTOES.map((s, i) => `<button class="chip" data-act="sugestaoHabito" data-id="${i}">${ic('plus', 14)}${esc(s[0])}</button>`).join('')}</div></div>`;
+  const vazio = `<div class="card empty"><em class="serif lg">Nenhum hábito ainda.</em><p class="muted">Escolha na Biblioteca os que fazem sentido para você, ou crie o seu.</p>
+    <div class="row-gap tight center"><button class="btn" data-act="habTab" data-id="biblioteca">${ic('sparkle', 14)} Ver a Biblioteca</button><button class="btn ghost" data-act="habTab" data-id="proprio">${ic('pen', 14)} Criar o meu</button></div></div>`;
+  const aba = S.habTab || (ativos.length ? 'meus' : 'biblioteca');
+  const abas = `<div class="tabs-seg hab-abas" role="tablist">${[['meus', `Meus<span class="so-largo"> hábitos</span>${ativos.length ? ' · ' + ativos.length : ''}`], ['biblioteca', 'Biblioteca'], ['proprio', 'Personalizado']].map(([k, n]) => `<button role="tab" class="${aba === k ? 'on' : ''}" aria-selected="${aba === k}" data-act="habTab" data-id="${k}">${n}</button>`).join('')}</div>`;
   const dia = habDia(), passado = dia !== today();
   const nav = `<div class="dia-nav ${passado ? 'passado' : ''}"><button class="icon-btn" data-act="habDiaNav" data-id="-1" aria-label="Dia anterior" ${dia <= addDays(today(), -30) ? 'disabled' : ''}>${ic('chev', 16)}</button>
     <span class="grow"><b>${passado ? `Marcando ${diaNome(dia)}` : 'Hoje'}</b><span class="tiny muted">${longDate(dia)}</span></span>
     ${passado ? `<button class="btn-sm" data-act="habDiaNav" data-id="0">Voltar para hoje</button>` : `<button class="btn-sm ghost" data-act="habDiaNav" data-id="-1">Ontem</button>`}
     <button class="icon-btn prox" data-act="habDiaNav" data-id="1" aria-label="Próximo dia" ${passado ? '' : 'disabled'}>${ic('chev', 16)}</button></div>`;
-  return `<header class="top"><h1 class="serif">Hábitos</h1><div class="row-gap tight"><button class="btn-sm ghost" data-act="guiaHabitos">${ic('sparkle', 14)} Sugestões</button><button class="btn-sm" data-act="novoHabito">${ic('plus', 16)} Hábito</button></div></header>
+  const head = `<header class="top"><h1 class="serif">Hábitos</h1><button class="btn-sm" data-act="habTab" data-id="proprio">${ic('plus', 16)} Hábito</button></header>${abas}`;
+  if (aba === 'biblioteca') return head + bibliotecaHab(S.guiaArea || '');
+  if (aba === 'proprio') return head + proprioHab();
+  return `${head}
     ${ativos.length > 8 ? `<p class="card dica-hab tiny">${ic('sparkle', 13)} Você tem ${ativos.length} hábitos. Poucos por vez vingam melhor: que tal pausar os que não são prioridade agora?</p>` : ''}
     ${ativos.length ? nav + habitResumo() + `<div data-sort="habits" class="sort-list">${ativos.map(habitCard).join('')}</div>` : vazio}
     ${pausados.length ? `<h3 class="eyebrow sec">Pausados · ${pausados.length}</h3><section class="card list">${pausados.map((h) => `<div class="w-row"><div class="grow"><strong>${esc(h.name)}</strong>
@@ -66,7 +71,6 @@ VIEWS.habitos = () => {
       <button class="icon-btn" data-act="editarHabito" data-id="${h.id}" aria-label="Editar hábito ${esc(h.name)}">${ic('edit', 18)}</button></div>`).join('')}</section>` : ''}`;
 };
 
-const SUGESTOES = [['Beber água', [], '10:00', 8], ['Meditar 10 min', [], '07:00'], ['Sem celular na cama', [], '22:30'], ['Orar', [], '06:30'], ['Dormir antes das 23h', [], '22:45'], ['Estudar 30 min', [1, 2, 3, 4, 5], '19:00'], ['Alongar', [], '07:30'], ['Sem açúcar', [], '']];
 const diasTexto = (days) => !days || !days.length || days.length === 7 ? 'todo dia' : days.length === 5 && !days.includes(0) && !days.includes(6) ? 'dias úteis' : days.map((d) => DIAS[d].slice(0, 3)).join(', ');
 
 function formHabito(h = {}) {
@@ -96,7 +100,6 @@ Object.assign(ACT, {
     if (last && !last.to) ps[ps.length - 1] = { ...last, to: today() };
     store.set('habits/' + id, { ...h, paused: false, pauses: ps }); closeModal(); toast('Hábito de volta');
   },
-  sugestaoHabito: (i) => { const [name, days, time, target] = SUGESTOES[i]; store.set('habits/' + uid(), { name, days, time, target: target || 1, color: HCORES[habits().length % HCORES.length], created: today() }); toast('Hábito criado'); },
   /* simples: liga/desliga; com contagem: +1 até o alvo, depois volta a 0 */
   marcarHabito: (id) => {
     const dia = S.page === 'habitos' ? habDia() : today(), h = { id, ...store.doc('habits/' + id) }, p = 'habitlog/' + dia, cur = store.doc(p) || { ids: {} }, t = h.target || 1;
@@ -113,6 +116,7 @@ Object.assign(ACT, {
 FORMS.habito = (v, f) => {
   const id = f.dataset.id || uid(), days = DIAS.map((_, i) => (v['d' + i] ? i : -1)).filter((i) => i >= 0);
   if (!days.length) { toast('Escolha pelo menos um dia'); return; }
+  const criado = S.habTab === 'proprio'; if (criado) S.habTab = 'meus';
   store.set('habits/' + id, { ...(store.doc('habits/' + id) || { created: today() }), name: v.name.trim(), days: days.length === 7 ? [] : days, time: v.time || '', target: clamp(Number(v.target) || 1, 1, 50), color: v.color || HCORES[0], ancora: (v.ancora || '').trim(), minima: (v.minima || '').trim(), porque: v.porque || store.doc('habits/' + id)?.porque || '' });
-  closeModal();
+  closeModal(); if (criado) toast('Hábito criado');
 };

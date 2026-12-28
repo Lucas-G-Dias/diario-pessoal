@@ -12,6 +12,9 @@ const LIB_HAB = [
   ['corpo', 'Beber água', 'Um copo ao acordar', 'Depois de levantar da cama', '', 8, 'Ligar a algo que você já faz todo dia (acordar, refeições) torna o hábito automático mais rápido.'],
   ['corpo', 'Caminhar 30 minutos', 'Calçar o tênis e sair 5 minutos', 'Depois do almoço', '', 1, 'A OMS recomenda de 150 a 300 minutos de atividade moderada por semana.'],
   ['corpo', 'Alongar', '1 alongamento de 30 segundos', 'Depois de levantar da cama', '07:00', 1, 'Começar mínimo faz a ação acontecer mesmo nos dias ruins; o resto vem junto.'],
+  ['corpo', 'Comer frutas e verduras', '1 porção no almoço', 'Depois de me servir no almoço', '', 1, 'A OMS recomenda pelo menos 400 g de frutas e hortaliças por dia.'],
+  ['sono', 'Luz do dia pela manhã', '5 minutos na janela ou na rua', 'Depois de tomar o café', '07:30', 1, 'A luz natural de manhã ajuda a regular o relógio do corpo e o sono da noite.'],
+  ['fe', 'Agradecer por 3 coisas', 'Uma coisa só', 'Depois de deitar', '22:30', 1, 'Escrever motivos de gratidão é simples e cabe no fim do dia.'],
   ['corpo', 'Treino de força', 'Vestir a roupa de treino', 'Depois do trabalho', '18:00', 1, 'A OMS recomenda fortalecer os músculos em 2 ou mais dias por semana.'],
   ['fe', 'Ler a Bíblia', 'Ler 1 versículo', 'Depois do café da manhã', '07:00', 1, 'Um horário e um lugar fixos viram o gatilho do hábito.'],
   ['fe', 'Orar', 'Uma frase de gratidão a Deus', 'Depois de acordar', '06:30', 1, 'Pequeno e no mesmo momento todo dia é mais fácil de manter do que longo e às vezes.'],
@@ -31,25 +34,36 @@ const LIB_HAB = [
   ['financas', 'Guardar um valor por semana', 'Separar qualquer valor', 'Depois de receber', '', 1, 'Automatizar ou fixar o momento tira a decisão do caminho.'],
 ];
 
-/* tela do assistente */
-function guiaHabitos(area) {
-  const ja = new Set(habits().map((h) => semAcento(h.name))), itens = LIB_HAB.map((x, i) => [i, ...x]).filter(([, a]) => !area || a === area);
-  return `<div class="guia-hab"><div class="guia-dicas"><b>Como criar um hábito que dura</b><ol>
-      <li><b>Comece mínimo.</b> Uma versão tão pequena que dá para fazer até no pior dia.</li>
-      <li><b>Ligue a algo que você já faz.</b> "Depois de [rotina], eu vou [hábito]."</li>
-      <li><b>Comemore na hora.</b> Um "isso!" por dentro já conta.</li>
-      <li><b>Nunca falhe duas vezes.</b> Falhar um dia não estraga o hábito; o que atrapalha é deixar virar costume.</li>
-      <li><b>Paciência.</b> Leva em média 66 dias para ficar automático, mas varia de 18 a mais de 200. Escolha 1 a 3 por vez.</li></ol></div>
-    <div class="hab-chips guia-areas"><button class="chip ${area ? '' : 'on'}" data-act="guiaArea" data-id="">Todos</button>${AREAS_HAB.map(([k, n, i]) => `<button class="chip ${area === k ? 'on' : ''}" data-act="guiaArea" data-id="${k}">${ic(i, 13)} ${n}</button>`).join('')}</div>
-    <div class="guia-lista">${itens.map(([i, , nome, min, anc, , , pq]) => `<div class="guia-item"><div class="grow"><b>${esc(nome)}</b><span class="tiny"><b>Mínimo:</b> ${esc(min)} · <b>Gatilho:</b> ${esc(anc)}</span><span class="tiny muted">${esc(pq)}</span></div>
-      ${ja.has(semAcento(nome)) ? `<span class="tag ok">${ic('check', 12)} já tem</span>` : `<button class="btn-sm" data-act="guiaUsar" data-id="${i}">${ic('plus', 13)} Usar</button>`}</div>`).join('')}</div>
-    <button class="btn ghost wide" data-act="novoHabito">${ic('plus', 14)} Criar um hábito do meu jeito</button></div>`;
+/* dicas de como criar um hábito que dura (base: Lally/UCL e Tiny Habits; fontes em docs/boas-praticas.md) */
+const DICAS_HAB = `<details class="guia-dicas"><summary><b>Como escolher e manter um hábito</b> <span class="tiny muted">5 dicas da pesquisa</span></summary><ol>
+  <li><b>Comece mínimo.</b> Uma versão tão pequena que dá para fazer até no pior dia.</li>
+  <li><b>Ligue a algo que você já faz.</b> "Depois de [rotina], eu vou [hábito]."</li>
+  <li><b>Comemore na hora.</b> Um "isso!" por dentro já conta.</li>
+  <li><b>Nunca falhe duas vezes.</b> Falhar um dia não estraga o hábito; o que atrapalha é deixar virar costume.</li>
+  <li><b>Paciência e foco.</b> Leva em média 66 dias para ficar automático, mas varia de 18 a mais de 200. Escolha 1 a 3 por vez.</li></ol></details>`;
+const temHabito = (nome) => habits().find((h) => semAcento(h.name) === semAcento(nome));
+
+/* aba Biblioteca: os hábitos da pesquisa, todos fora do seu dia; um toque adiciona */
+function bibliotecaHab(area) {
+  const itens = LIB_HAB.map((x, i) => [i, ...x]).filter(([, a]) => !area || a === area), novos = activeHabits().filter((h) => h.created === today()).length;
+  return `${DICAS_HAB}${novos >= 3 ? `<p class="card dica-hab tiny">${ic('sparkle', 13)} Você já adicionou ${novos} hoje. Começar com poucos ajuda a manter; dá para voltar aqui depois.</p>` : ''}
+    <div class="hab-chips guia-areas"><button class="chip ${area ? '' : 'on'}" data-act="guiaArea" data-id="">Todos · ${LIB_HAB.length}</button>${AREAS_HAB.map(([k, n, i]) => `<button class="chip ${area === k ? 'on' : ''}" data-act="guiaArea" data-id="${k}">${ic(i, 13)} ${n}</button>`).join('')}</div>
+    <div class="guia-lista">${itens.map(([i, a, nome, min, anc, hora, vezes, pq]) => { const h = temHabito(nome);
+      return `<div class="card guia-item ${h ? 'tem' : ''}"><span class="bl-ic" style="--c:var(--brand)">${ic(AREAS_HAB.find((x) => x[0] === a)[2], 15)}</span><div class="grow"><b>${esc(nome)}</b>
+        <span class="tiny"><b>Mínimo:</b> ${esc(min)}</span><span class="tiny"><b>Gatilho:</b> ${esc(anc)}${hora ? ` · ${hora}` : ''}${vezes > 1 ? ` · ${vezes}× ao dia` : ''}</span><span class="tiny muted">${esc(pq)}</span></div>
+        ${h ? `<button class="btn-sm ghost" data-act="editarHabito" data-id="${h.id}">${ic('check', 13)} No seu dia</button>` : `<button class="btn-sm" data-act="bibAdd" data-id="${i}">${ic('plus', 13)} Adicionar</button>`}</div>`; }).join('')}</div>
+    <button class="card guia-proprio" data-act="habTab" data-id="proprio">${ic('pen', 16)}<span class="grow"><b>Não achou o seu?</b><span class="tiny muted">Crie um hábito do seu jeito</span></span>${ic('chev', 14)}</button>`;
 }
+/* aba Personalizado: criar um hábito diferente */
+const proprioHab = () => `<section class="card"><span class="eyebrow">Hábito personalizado</span><p class="muted">Escreva como uma receita: <b>"Depois de [algo que você já faz], eu vou [hábito]"</b>, e defina a versão mínima para os dias difíceis.</p>${formHabito()}</section>${DICAS_HAB}`;
 Object.assign(ACT, {
-  guiaHabitos: () => openModal('Escolher hábitos', guiaHabitos(S.guiaArea || '')),
-  guiaArea: (k) => { S.guiaArea = k; openModal('Escolher hábitos', guiaHabitos(k)); },
-  guiaUsar: (i) => { const [, nome, min, anc, hora, vezes, pq] = LIB_HAB[Number(i)];
-    openModal('Novo hábito', formHabito({ name: nome, minima: min, ancora: anc, time: hora, target: vezes, porque: pq })); },
+  habTab: (k) => { S.habTab = k; S.page = 'habitos'; S.lastPage = ''; closeModal(); render(); },
+  guiaHabitos: () => ACT.habTab('biblioteca'),
+  guiaArea: (k) => { S.guiaArea = k; render(); },
+  guiaUsar: (i) => ACT.bibAdd(i),
+  bibAdd: (i) => { const [, nome, min, anc, hora, vezes, pq] = LIB_HAB[Number(i)]; if (temHabito(nome)) return; S.habTab = 'biblioteca';
+    store.set('habits/' + uid(), { name: nome, minima: min, ancora: anc, time: hora, target: vezes, porque: pq, days: [], color: HCORES[habits().length % HCORES.length], created: today() });
+    haptic(12); toast(`${nome} entrou no seu dia. Para ajustar horário ou dias, toque em "No seu dia".`); },
 });
 /* "nunca falhe duas vezes": ontem falhou e hoje ainda não fez */
 const falhouOntem = (h) => { const o = addDays(today(), -1); return habitDueOn(h, o) && !hDone(h, habitsDone(o)) && (!h.created || h.created <= o); };

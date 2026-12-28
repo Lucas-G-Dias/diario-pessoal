@@ -46,6 +46,7 @@ function menuTiles() {
     ['leitura', 'Leitura', 'book', '#ff9f0a', b ? `${Math.round(((b.page || 0) / b.pages) * 100)}% de ${b.title}` : 'Nenhum livro em andamento'],
     ['devocional', 'Devocional', 'cross', '#5e5ce6', `${devoStreak()} dias · ${p.lidos}/${p.total} capítulos`],
     ['escrita', 'Escrita', 'pen', '#0a84ff', `${journal().length} entradas · ${escritaStreak()} dias`],
+    ['trabalho', 'Trabalho', 'briefcase', '#ff5a1f', `${fmtHoras(resumoTrab(periodoTrab('semana')).total)} na semana`],
     ['estudos', 'Estudos', 'school', '#64d2ff', (() => { const r = revisoesHoje().length; return `${minEstudo(lastDays(7))} min na semana${r ? ` · ${plural(r, 'revisão', 'revisões')} hoje` : ''}`; })()],
     ['corpo', 'Corpo', 'pulse', '#30b0c7', (() => { const a = store.doc('config/dieta') && adesaoDia(today()), p = ultimo('peso'); return [areaOn('dieta') ? `${litros(aguaDia(today()))} de água` : '', a ? `${Math.round(a.pct * 100)}% da dieta` : '', p ? `${fmt(p.v)} kg` : ''].filter(Boolean).join(' · ') || 'Dieta, água e saúde'; })()],
     ['meuano', 'Meu ' + anoPlano(), 'target', '#bf5af2', planoAnoResumo()],
@@ -84,7 +85,7 @@ VIEWS.ajustes = () => {
       <fieldset><legend>Tamanho do texto</legend><div class="seg">${[['normal', 'Normal'], ['grande', 'Grande'], ['maior', 'Maior']].map(([k, n]) => `<label class="seg-op"><input type="radio" name="fonte" value="${k}" ${c.fonte === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
       <fieldset><legend>Áreas que você usa</legend><p class="tiny muted">Áreas desligadas somem do menu, da barra e da missão. Os registros continuam guardados.</p>
         <div class="toggles">${[['leitura', 'Leitura', 'book'], ['estudos', 'Estudos', 'school'], ['treino', 'Treino', 'gym'], ['devocional', 'Devocional', 'cross'], ['escrita', 'Escrita', 'pen'], ['dieta', 'Dieta', 'food'], ['saude', 'Saúde', 'pulse']].map(([k, n, i]) => `<label class="tgl">${ic(i, 18)}<span>${n}</span><input type="checkbox" name="a_${k}" ${c.areas[k] ? 'checked' : ''}><i></i></label>`).join('')}</div></fieldset>
-      <fieldset><legend>Cartões do Início</legend><div class="toggles">${[['habitos', 'Hábitos'], ['top3', 'Top 3 de hoje'], ['agua', 'Água'], ['leitura', 'Leitura'], ['dieta', 'Refeições'], ['devocional', 'Devocional e versículo'], ['treino', 'Treino'], ['checkin', 'Humor e energia'], ['estudos', 'Estudos'], ['linha', 'Uma linha por dia']].map(([k, n]) => `<label class="tgl"><span>${n}</span><input type="checkbox" name="i_${k}" ${c.inicio[k] ? 'checked' : ''}><i></i></label>`).join('')}</div></fieldset>
+      <fieldset><legend>Cartões do Início</legend><div class="toggles">${[['habitos', 'Hábitos'], ['top3', 'Top 3 de hoje'], ['agua', 'Água'], ['leitura', 'Leitura'], ['dieta', 'Refeições'], ['devocional', 'Devocional e versículo'], ['treino', 'Treino'], ['trabalho', 'Trabalho e projetos (cronômetro)'], ['checkin', 'Humor e energia'], ['estudos', 'Estudos'], ['linha', 'Uma linha por dia']].map(([k, n]) => `<label class="tgl"><span>${n}</span><input type="checkbox" name="i_${k}" ${c.inicio[k] ? 'checked' : ''}><i></i></label>`).join('')}</div></fieldset>
       <div class="form-actions"><button class="btn">Salvar</button></div></form></details>
     <details class="card ajs" ${S.ajOpen?.has('aparencia') ? 'open' : ''}><summary data-act="ajTog" data-id="aparencia"><span class="ajs-ic">${ic('auto', 17)}</span><span class="grow"><b>Aparência</b><span class="tiny muted">Automático, claro ou escuro</span></span>${ic('chev', 14)}</summary><div><div class="seg" role="group" aria-label="Tema">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([k, n]) => `<button class="${(S.theme || 'auto') === k ? 'on' : ''}" data-act="tema" data-id="${k}" aria-pressed="${(S.theme || 'auto') === k}">${n}</button>`).join('')}</div></div></details>
     <details class="card ajs" ${S.ajOpen?.has('recomecar') ? 'open' : ''}><summary data-act="ajTog" data-id="recomecar"><span class="ajs-ic">${ic('trash', 17)}</span><span class="grow"><b>Apagar e recomeçar</b><span class="tiny muted">Alguns dias, uma área ou tudo</span></span>${ic('chev', 14)}</summary><div><p class="tiny muted">Apague só alguns dias ou recomece uma área do zero. Seu perfil e seus ajustes continuam. Baixe um backup antes, se quiser guardar.</p>
@@ -101,7 +102,7 @@ const ACCENTS = { brasa: ['Brasa', '#ffa21f', '#ff5a1f'], oceano: ['Oceano', '#5
 FORMS.personalizar = (v) => {
   store.merge('config/main', { accent: v.accent || 'brasa', fonte: v.fonte || 'normal',
     areas: Object.fromEntries(['leitura', 'treino', 'devocional', 'escrita', 'saude', 'dieta'].map((k) => [k, !!v['a_' + k]])),
-    inicio: Object.fromEntries(['habitos', 'top3', 'agua', 'leitura', 'dieta', 'devocional', 'treino', 'checkin', 'linha', 'estudos'].map((k) => [k, !!v['i_' + k]])) });
+    inicio: Object.fromEntries(['habitos', 'top3', 'agua', 'leitura', 'dieta', 'devocional', 'treino', 'checkin', 'linha', 'estudos', 'trabalho'].map((k) => [k, !!v['i_' + k]])) });
   toast('Do seu jeito. Salvo!');
 };
 
@@ -113,6 +114,7 @@ const RESET = {
   devocional: ['Devocional', 'cross', ['devos', 'bible/main', 'prayers', 'plano/ano', 'anolog', 'livlog', 'anodom', 'session/ano']],
   escrita: ['Escrita', 'pen', ['journal', 'dia']],
   estudos: ['Estudos', 'school', ['materias', 'estudo', 'session/estudo']],
+  trabalho: ['Trabalho', 'briefcase', ['empresas', 'trabalho', 'session/trabalho']],
   metas: ['Metas, revisões e planos do ano', 'target', ['goals', 'semana', 'planos']],
   saude: ['Saúde', 'pulse', ['medidas', 'exames']],
   dieta: ['Dieta', 'food', ['dietalog', 'config/dieta']],
