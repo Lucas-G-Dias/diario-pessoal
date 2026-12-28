@@ -83,6 +83,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 - Página nova: `VIEWS.nome`; se for sub-página do Menu, incluir em `SUB` e `NAV_DE` (16-boot.js) e em `menuTiles()`.
 - XP novo: tabela `XP` e `totals()` (03-jogo.js). Conquista nova: uma linha em `CONQ`.
 - Animação: sempre dentro de `prefers-reduced-motion: no-preference` (motion.css); efeitos JS checam `calmo()`.
-- Arquivo novo: incluir em `index.html` **e** em `SHELL` de `sw.js`, e subir `CACHE`.
+- Arquivo novo: incluir em `index.html` **e** em `SHELL` de `sw.js`, e subir `CACHE`. `VERSAO` (16-boot.js, aparece na tela de login) tem o mesmo número do `CACHE`.
+- Login: o cliente Supabase roda sem a trava de sessão do navegador (`lock` em 02-dados.js, ela podia travar o "Entrar" em silêncio) e todo pedido de login tem limite de 15 s (`comLimite`).
 - Texto do usuário sempre por `esc()`. Nenhum arquivo passa de 350 linhas.
 - Segredos (service role, VAPID privada, segredo do cron) só no Supabase.

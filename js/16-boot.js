@@ -61,15 +61,22 @@ function loginView() {
     <form class="card" data-form="login"><label>E-mail<input name="email" type="email" required autocomplete="email"></label>
     <label>Senha<input name="password" type="password" required minlength="${criar ? 8 : 6}" autocomplete="${criar ? 'new-password' : 'current-password'}">${criar ? '<span class="tiny muted">Pelo menos 8 caracteres, com letras e números.</span>' : ''}</label>
     <p class="err" role="alert">${esc(S.authErr || '')}</p><button class="btn wide">${criar ? 'Criar conta' : 'Entrar'}</button>
-    <div class="row-between"><button type="button" class="link" data-act="trocarLogin">${criar ? 'Já tenho conta' : 'Criar conta'}</button>${criar ? '' : '<button type="button" class="link" data-act="esqueci">Esqueci a senha</button>'}</div></form></main>`;
+    <div class="row-between"><button type="button" class="link" data-act="trocarLogin">${criar ? 'Já tenho conta' : 'Criar conta'}</button>${criar ? '' : '<button type="button" class="link" data-act="esqueci">Esqueci a senha</button>'}</div></form><p class="tiny muted versao">Versão ${VERSAO}</p></main>`;
 }
 
+/* espera no máximo ms; depois desiste com o erro 'tempo' (para nunca ficar parado sem resposta) */
+const comLimite = (p, ms) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error('tempo')), ms))]);
+const VERSAO = '19'; // igual ao número do CACHE em sw.js
 FORMS.login = async (v) => {
   S.authErr = '';
   if (S.authMode === 'criar' && (v.password.length < 8 || !/[a-z]/i.test(v.password) || !/\d/.test(v.password))) { S.authErr = 'Use uma senha com pelo menos 8 caracteres, com letras e números.'; render(); return; }
-  const fn = S.authMode === 'criar' ? sb.auth.signUp({ email: v.email, password: v.password }) : sb.auth.signInWithPassword({ email: v.email, password: v.password });
-  const { data, error } = await fn;
-  if (error) { S.authErr = erroAuth(error); render(); return; }
+  const bt = $('form[data-form="login"] .btn'); if (bt) { bt.disabled = true; bt.textContent = S.authMode === 'criar' ? 'Criando…' : 'Entrando…'; }
+  let data, error;
+  try {
+    const fn = S.authMode === 'criar' ? sb.auth.signUp({ email: v.email, password: v.password }) : sb.auth.signInWithPassword({ email: v.email, password: v.password });
+    ({ data, error } = await comLimite(fn, 15000));
+  } catch (e) { error = e; }
+  if (error) { S.authErr = error.message === 'tempo' ? 'O servidor não respondeu. Confira a internet e tente de novo. Se continuar, feche e abra o app.' : erroAuth(error); render(); return; }
   if (!data.session) { S.authErr = 'Conta criada. Confirme pelo link que chegou no seu e-mail e depois entre.'; S.authMode = ''; render(); }
 };
 
@@ -89,7 +96,8 @@ Object.assign(ACT, {
   esqueci: async () => {
     const email = $('form[data-form="login"] [name=email]').value;
     if (!email) { S.authErr = 'Digite seu e-mail acima primeiro.'; render(); return; }
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] });
+    let error; try { ({ error } = await comLimite(sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] }), 15000)); } catch (e) { error = e; }
+    if (error?.message === 'tempo') { S.authErr = 'O servidor não respondeu. Confira a internet e tente de novo.'; render(); return; }
     S.authErr = error && /rate limit|too many|429/i.test(error.message + error.status) ? erroAuth(error) : 'Se esse e-mail tiver conta, vai chegar um link para criar uma senha nova. Confira também o spam.'; render();
   },
   rapido: () => {

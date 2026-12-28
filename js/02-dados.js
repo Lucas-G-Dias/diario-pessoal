@@ -4,7 +4,7 @@
    workouts/<id> · routines/<id> · session/treino · session/leitura · goals/<id>
    devos/<id> · bible/main · prayers/<id> · journal/<id>
    Sempre grave por store.set/del: funciona offline e sincroniza quando voltar a internet. */
-const sb = SB_URL && window.supabase ? supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
+const sb = SB_URL && window.supabase ? supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, lock: async (_nome, _espera, fn) => await fn() } }) : null;
 const LOCAL = !sb;
 const STATS = new Map(); // cache das estatísticas por período; zera a cada gravação
 let GAME = null; // cache do game(); zera a cada gravação
