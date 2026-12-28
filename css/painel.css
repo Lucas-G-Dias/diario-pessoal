@@ -247,3 +247,21 @@
 .chip.mini { padding: 5px 10px; font-size: .78rem; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
 .desv-l { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; } .desv-l li { display: flex; gap: 10px; align-items: flex-start; font-size: .86rem; }
 .desv-l .grow { gap: 2px; } .desv-p { width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-top: 6px; flex: none; }
+/* trabalho no estilo painel */
+.tp-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.tp-barra .trab-tipos { flex: 1 1 260px; max-width: 420px; margin: 0; }
+.tp-nav { display: flex; align-items: center; gap: 6px; } .tp-nav b { min-width: 104px; text-align: center; }
+.tp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tp-k { margin: 0; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.tp-k span { display: flex; gap: 6px; align-items: center; font-size: .82rem; color: var(--muted); font-weight: 600; }
+.tp-k b { font-size: 1.9rem; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; } .tp-k small { color: var(--muted); font-size: .78rem; }
+.tp-k b.tp-nome { font-size: 1.25rem; overflow-wrap: anywhere; }
+.tp-k.destaque { background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 62%, #2a140a), color-mix(in srgb, var(--brand) 28%, #170d08)); color: #fff; border-color: transparent; }
+.tp-k.destaque span, .tp-k.destaque small { color: rgba(255, 255, 255, .78); }
+.tp-reg-h { margin-bottom: 6px; } .tp-reg { display: flex; gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.tp-reg:first-of-type { border-top: 0; } .tp-reg .grow { gap: 2px; min-width: 0; } .tp-reg .link { flex: none; font-weight: 600; }
+.trab-barras.mes { gap: 2px; } .trab-barras.mes small { font-size: .55rem; }
+@media (max-width: 640px) { .tp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tp-k.destaque { grid-column: 1 / -1; } .tp-barra .trab-tipos { max-width: none; } .tp-nav { width: 100%; justify-content: space-between; } }
+@media (min-width: 1024px) { .page.pg-trabalho > :is(.tp-barra, .tp-kpis) { grid-column: 1 / -1; } }
+.tp-nav .icon-btn { background: var(--fill); } .tp-nav .icon-btn:disabled { opacity: .3; background: transparent; }
+@media (max-width: 1023px) { .tp-barra { margin: 4px 0 12px; } .tp-kpis { margin-bottom: 14px; } }

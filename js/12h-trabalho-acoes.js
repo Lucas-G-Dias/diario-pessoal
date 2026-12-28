@@ -19,6 +19,7 @@ Object.assign(ACT, {
   empresaApagar: (id) => { if (!confirm('Apagar esta frente? As horas já registradas continuam no histórico.')) return; store.del('empresas/' + id); closeModal(); },
   tempoEscolher: (k) => { const [chave, v] = k.split('|'); store.merge('config/main', { [chave]: v }); },
   tempoTipo: (k) => { const [e, t] = k.split('|'); S['tt_' + e] = t; S['to_' + e] = 0; render(); },
+  tempoHoje: (e) => { S['to_' + e] = 0; render(); },
   tempoNav: (k) => { const [e, n] = k.split('|'); S['to_' + e] = Math.min(0, (S['to_' + e] || 0) + Number(n)); render(); },
   trabComecar: (id) => { if (sessTrab()) return; S.trabAvisos = 0; const t = tempoDe('trabTempo');
     store.set('session/trabalho', { empresa: id, tarefa: '', start: Date.now(), ...t }); haptic(20);
