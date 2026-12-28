@@ -19,6 +19,12 @@ function formMetaAno(m = {}, area = '') {
     <div class="grid2 so-num"><label>Alvo no ano<input name="alvo" type="text" inputmode="decimal" value="${m.alvo ?? ''}" placeholder="Ex.: 12"></label><label class="so-numero">Unidade<input name="unid" value="${esc(m.unid || '')}" placeholder="Ex.: R$, km" maxlength="10"></label></div>
     <label class="so-etapas">Etapas (uma por linha)<textarea name="etapas" rows="4" placeholder="Ex.:\nDefinir o roteiro\nReservar as passagens">${esc((m.etapas || []).map((e) => e.t).join('\n'))}</textarea></label>
     <p class="tiny muted">Automática: o app conta sozinho com o que você registra. Número: você atualiza o valor. Etapas: uma lista para marcar.</p>
+    <fieldset class="meta-forte-f"><legend>Deixe a meta forte <span class="tiny muted">(opcional, mas é o que mais ajuda)</span></legend>
+      <label>Por que isso importa para você<input name="porque" value="${esc(m.porque || '')}" maxlength="140" placeholder="Ex.: Ter energia para a família" autocomplete="off"></label>
+      <label>O que pode atrapalhar<input name="obstaculo" value="${esc(m.obstaculo || '')}" maxlength="120" placeholder="Ex.: Chegar cansado do trabalho" autocomplete="off"></label>
+      <label>Se acontecer, então eu vou…<input name="seEntao" value="${esc(m.seEntao || '')}" maxlength="140" placeholder="Ex.: Se chegar cansado, faço só 15 minutos" autocomplete="off"></label>
+      <div class="grid2"><label>Primeiro passo<input name="passo" value="${esc(m.passo || '')}" maxlength="100" placeholder="Ex.: Comprar o tênis" autocomplete="off"></label>
+      <label>Foco em qual trimestre<select name="tri">${[['', 'O ano todo'], ['1', '1º (jan–mar)'], ['2', '2º (abr–jun)'], ['3', '3º (jul–set)'], ['4', '4º (out–dez)']].map(([k, n]) => `<option value="${k}" ${String(m.tri || '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div></fieldset>
     <div class="form-actions">${m.id ? `<button type="button" class="btn ghost danger" data-act="anoApagarMeta" data-id="${m.id}">${ic('trash', 15)} Apagar</button>` : ''}<button class="btn">${m.id ? 'Salvar' : 'Criar meta'}</button></div></form>`;
 }
 /* número digitado no jeito brasileiro: "78,5", "10.000" ou "10.000,50" */
@@ -49,7 +55,13 @@ Object.assign(ACT, {
 CHG.anoNovaEtapa = (el) => { const t = el.value.trim(); el.value = ''; /* limpa antes: um segundo aviso de mudança não repete a etapa */ if (!t) return; salvarMetas(planoDe().metas.map((m) => (m.id !== el.dataset.id ? m : { ...m, etapas: [...(m.etapas || []), { id: 'e' + uid().slice(-6), t, ok: false }] }))); };
 CHG.anoRev = (el) => { const [q, k] = el.dataset.id.split(':'), P = planoDe(); salvarPlano({ revisoes: { ...P.revisoes, [q]: { ...(P.revisoes[q] || {}), [k]: el.value } } }, true); };
 
+ACT.anoRetro = () => { const r = planoDe().retro || {}, a = anoVisto();
+  openModal(`Retrospectiva de ${a - 1}`, `<form data-form="anoRetro"><p class="muted">Antes de planejar ${a}, olhe para ${a - 1}. Respostas curtas bastam.</p>
+    <label>O que deu certo<textarea name="certo" rows="2" placeholder="Conquistas, hábitos que pegaram, momentos bons">${esc(r.certo || '')}</textarea></label>
+    <label>O que não quero repetir<textarea name="naoRepetir" rows="2" placeholder="O que atrapalhou ou cansou">${esc(r.naoRepetir || '')}</textarea></label>
+    <label>O que aprendi<textarea name="aprendi" rows="2" placeholder="Uma lição para levar para ${a}">${esc(r.aprendi || '')}</textarea></label><div class="form-actions"><button class="btn">Salvar</button></div></form>`); };
 Object.assign(FORMS, {
+  anoRetro: (v) => { salvarPlano({ retro: { certo: v.certo.trim(), naoRepetir: v.naoRepetir.trim(), aprendi: v.aprendi.trim() } }); closeModal(); toast('Retrospectiva salva'); },
   anoPalavra: (v) => { salvarPlano({ palavra: v.palavra.trim(), porque: v.porque.trim() }); closeModal(); if (v.palavra.trim()) confetti(40); },
   anoArea: (v, f) => { const P = planoDe(), id = f.dataset.id, dado = { nome: v.nome.trim(), icon: v.icon || 'target', cor: v.cor || CORES_AREA[0] }; if (!dado.nome) return;
     salvarPlano({ areas: id ? P.areas.map((a) => (a.id === id ? { ...a, ...dado } : a)) : [...P.areas, { id: 'a' + uid().slice(-6), ...dado }] }); closeModal(); },
@@ -58,7 +70,7 @@ Object.assign(FORMS, {
     if (!v.titulo.trim()) return; if (tipo !== 'etapas' && !(alvo > 0)) { toast('Diga o alvo da meta (um número)'); return; }
     const linhas = String(v.etapas || '').split('\n').map((x) => x.trim()).filter(Boolean);
     const etapas = linhas.map((t) => old?.etapas?.find((e) => e.t === t) || { id: 'e' + uid().slice(-6), t, ok: false });
-    const m = { ...(old || { id: 'm' + uid().slice(-6), area: f.dataset.area, atual: 0 }), titulo: v.titulo.trim(), tipo, fonte: tipo === 'auto' ? v.fonte : '', alvo: tipo === 'etapas' ? '' : alvo, unid: tipo === 'numero' ? v.unid.trim() : '', etapas: tipo === 'etapas' ? etapas : [] };
+    const m = { ...(old || { id: 'm' + uid().slice(-6), area: f.dataset.area, atual: 0 }), titulo: v.titulo.trim(), tipo, fonte: tipo === 'auto' ? v.fonte : '', alvo: tipo === 'etapas' ? '' : alvo, unid: tipo === 'numero' ? v.unid.trim() : '', etapas: tipo === 'etapas' ? etapas : [], porque: (v.porque || '').trim(), obstaculo: (v.obstaculo || '').trim(), seEntao: (v.seEntao || '').trim(), passo: (v.passo || '').trim(), tri: v.tri || '' };
     salvarMetas(old ? planoDe().metas.map((x) => (x.id === id ? m : x)) : [...planoDe().metas, m]); closeModal(); toast(old ? 'Meta salva' : 'Meta criada');
   },
   anoNumero: (v, f) => { const n = numBR(v.atual); if (isNaN(n)) { toast('Digite um número'); return; } salvarMetas(planoDe().metas.map((m) => (m.id === f.dataset.id ? { ...m, atual: n } : m))); closeModal(); },

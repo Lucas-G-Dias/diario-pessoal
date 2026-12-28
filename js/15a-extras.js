@@ -55,7 +55,7 @@ function fontesBusca() {
   journal().forEach((j) => add('Escrita', 'pen', j.prompt || 'Entrada', [j.text, ...(j.grat || [])].join(' · '), 'editarEntrada', j.id, j.date));
   quotes().forEach((q) => add('Citação', 'quote', store.doc('books/' + q.bookId)?.title || 'Citação', q.text, 'verLivro', q.bookId, q.date));
   devos().forEach((d) => add('Devocional', 'cross', d.passage, [d.obs, d.app, d.prayer].join(' '), String(d.id).startsWith('ano-') ? 'anoAbrir' : 'editarDevocional', String(d.id).startsWith('ano-') ? String(d.id).slice(4) : d.id, d.date));
-  store.col('anolog').forEach((L) => { const t = ['trecho', 'observo', 'entendo', 'aplico', 'versiculo', 'mensagem'].map((k) => L[k]).filter(Boolean).join(' · '); if (t) add('Plano anual', 'book', anoRefs(Number(L.id)), t, 'anoAbrir', L.id, anoDates()[L.id]); });
+  [...store.col('anolog'), ...store.col('livlog')].forEach((L) => { const t = ['trecho', 'observo', 'entendo', 'aplico', 'versiculo', 'mensagem'].map((k) => L[k]).filter(Boolean).join(' · '); if (t) add('Plano anual', 'book', anoRefs(Number(L.id)), t, 'anoAbrir', L.id, anoDates()[L.id]); });
   books().forEach((b) => add('Livro', 'book', b.title, b.author, 'verLivro', b.id));
   habits().forEach((h) => add('Hábito', 'habit', h.name, '', 'editarHabito', h.id));
   workouts().forEach((w) => add('Treino', 'gym', w.name || w.type, [w.notes, ...(w.ex || []).map((x) => exById(x.id).n)].join(' · '), 'verTreino', w.id, w.date));

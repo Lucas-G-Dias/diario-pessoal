@@ -1,7 +1,7 @@
 /* ============ casca: login, navegação, transições, modal, eventos, relógio, início ============ */
 const NAV = [['inicio', 'Início', 'home'], ['habitos', 'Hábitos', 'habit'], null, ['treino', 'Treino', 'gym'], ['menu', 'Menu', 'grid']];
-const NAV_DE = { sessao: 'treino', ano: 'menu', meuano: 'menu', saude: 'menu', semana: 'menu', dieta: 'menu', leitura: 'menu', devocional: 'menu', escrita: 'menu', metas: 'menu', conquistas: 'menu', ajustes: 'menu' };
-const SUB = ['leitura', 'devocional', 'escrita', 'saude', 'semana', 'dieta', 'metas', 'conquistas', 'ajustes', 'meuano'];
+const NAV_DE = { sessao: 'treino', ano: 'menu', meuano: 'menu', estudos: 'menu', saude: 'menu', semana: 'menu', dieta: 'menu', leitura: 'menu', devocional: 'menu', escrita: 'menu', metas: 'menu', conquistas: 'menu', ajustes: 'menu' };
+const SUB = ['leitura', 'devocional', 'escrita', 'saude', 'semana', 'dieta', 'metas', 'conquistas', 'ajustes', 'meuano', 'estudos'];
 /* áreas juntadas: Progresso (Semana, Metas, Conquistas) e Corpo (Dieta e água, Saúde), com abas no topo */
 const AREA_GRUPO = { semana: 'progresso', metas: 'progresso', conquistas: 'progresso', dieta: 'corpo', saude: 'corpo' };
 const GRUPO_ABAS = { progresso: [['semana', 'Semana'], ['metas', 'Metas'], ['conquistas', 'Medalhas']], corpo: [['dieta', 'Dieta e água'], ['saude', 'Saúde']] };
@@ -13,7 +13,7 @@ function grupoTabs(pg) {
 
 /* barra lateral de vidro (computador) */
 const SIDE = [['Hoje', [['inicio', 'Início', 'home'], ['habitos', 'Hábitos', 'habit'], ['treino', 'Treino', 'gym']]],
-  ['Áreas', [['leitura', 'Leitura', 'book'], ['devocional', 'Devocional', 'cross'], ['escrita', 'Escrita', 'pen'], ['corpo', 'Corpo', 'pulse']]],
+  ['Áreas', [['leitura', 'Leitura', 'book'], ['devocional', 'Devocional', 'cross'], ['escrita', 'Escrita', 'pen'], ['estudos', 'Estudos', 'school'], ['corpo', 'Corpo', 'pulse']]],
   ['Planejar', [['meuano', 'Meu ' + anoPlano(), 'target'], ['progresso', 'Progresso', 'chart']]]];
 function sidebar(ativo) {
   const g = game(), nome = cfg().name || 'Você', v = verseOfDay(), tema = S.theme || 'auto';
@@ -22,7 +22,7 @@ function sidebar(ativo) {
       <button class="side-tog" data-act="sideTog" aria-label="${S.sideMini ? 'Fixar a barra lateral aberta' : 'Recolher a barra lateral'}" title="${S.sideMini ? 'Fixar aberta' : 'Recolher'}">${ic('side', 18)}</button></div>
     <button class="me" data-act="perfil" aria-label="Seu perfil">${avatarHTML(40)}
       <span class="grow lbl"><b>${esc(nome.split(' ')[0])}</b><span class="tiny muted me-l">${ic('flame', 12)} ${plural(g.streak, 'dia', 'dias')} · ${ic('medal', 12)} ${g.conq.reduce((a, c) => a + c.tier, 0)}</span></span></button>
-    ${SIDE.map(([t, items]) => [t, items.filter(([pg]) => (pg === 'corpo' ? areaOn('dieta') || areaOn('saude') : !['treino', 'leitura', 'devocional', 'escrita'].includes(pg) || areaOn(pg)))]).filter(([, it]) => it.length).map(([t, items]) => `<span class="side-t lbl">${t}</span>${items.map(([k, n, i]) => { const pg = k === 'corpo' ? corpoPg() : k === 'progresso' ? 'semana' : k, on = (AREA_GRUPO[ativo] || ativo) === k;
+    ${SIDE.map(([t, items]) => [t, items.filter(([pg]) => (pg === 'corpo' ? areaOn('dieta') || areaOn('saude') : !['treino', 'leitura', 'devocional', 'escrita', 'estudos'].includes(pg) || areaOn(pg)))]).filter(([, it]) => it.length).map(([t, items]) => `<span class="side-t lbl">${t}</span>${items.map(([k, n, i]) => { const pg = k === 'corpo' ? corpoPg() : k === 'progresso' ? 'semana' : k, on = (AREA_GRUPO[ativo] || ativo) === k;
       return `<button class="side-i ${on ? 'on' : ''}" data-page="${pg}" ${on ? 'aria-current="page"' : ''} title="${n}">${ic(i, 18)}<span class="lbl">${n}</span>${k === 'inicio' && g.streak ? `<em class="lbl">${ic('flame', 12)}${g.streak}</em>` : ''}</button>`; }).join('')}`).join('')}
     <button class="side-i" data-act="buscar" title="Buscar">${ic('search', 18)}<span class="lbl">Buscar</span></button>
     <button class="side-note" data-page="devocional"><span class="eyebrow">Versículo do dia</span><span class="vtxt">“${esc(v[1])}”</span><b>${esc(v[0])}</b></button>
@@ -66,7 +66,7 @@ function loginView() {
 
 /* espera no máximo ms; depois desiste com o erro 'tempo' (para nunca ficar parado sem resposta) */
 const comLimite = (p, ms) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error('tempo')), ms))]);
-const VERSAO = '19'; // igual ao número do CACHE em sw.js
+const VERSAO = '20'; // igual ao número do CACHE em sw.js
 FORMS.login = async (v) => {
   S.authErr = '';
   if (S.authMode === 'criar' && (v.password.length < 8 || !/[a-z]/i.test(v.password) || !/\d/.test(v.password))) { S.authErr = 'Use uma senha com pelo menos 8 caracteres, com letras e números.'; render(); return; }
@@ -132,7 +132,7 @@ $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') clos
 /* relógio: cronômetros de treino/leitura e descanso, 1× por segundo, sem redesenhar a tela */
 setInterval(() => {
   document.querySelectorAll('.tick[data-since]').forEach((el) => { el.textContent = mmss(Date.now() - Number(el.dataset.since)); });
-  tickRest();
+  tickRest(); tickEstudo();
 }, 1000);
 
 /* ---- início ---- */

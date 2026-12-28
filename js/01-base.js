@@ -16,8 +16,8 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const MESES_L = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 /* duas colunas que se encaixam no computador (sem buraco quando um cartão é mais alto); no celular vira uma lista na ordem dada
    mural([[1, htmlA], [3, htmlC]], [[2, htmlB], [4, htmlD]]) */
-const mural = (a, b) => { const col = (xs) => xs.filter(([, h]) => h).map(([o, h]) => `<div class="mural-i" style="order:${o}">${h}</div>`).join('');
-  return `<div class="mural"><div class="mural-col">${col(a)}</div><div class="mural-col">${col(b)}</div></div>`; };
+const mural = (...cols) => { const col = (xs) => xs.filter(([, h]) => h).map(([o, h, cls]) => `<div class="mural-i ${cls || ''}" style="order:${o}">${h}</div>`).join('');
+  return `<div class="mural m${cols.length}">${cols.map((c) => `<div class="mural-col">${col(c)}</div>`).join('')}</div>`; }; // aceita 2 ou 3 colunas; [ordem no celular, html, classe]
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const DIAS_C = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const longDate = (iso) => { const d = new Date(iso + 'T12:00:00'); return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}.`; };
@@ -54,6 +54,7 @@ const ICONS = {
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  school: '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.5V16c3.5 2.2 8.5 2.2 12 0v-4.5M22 9.5V15"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',

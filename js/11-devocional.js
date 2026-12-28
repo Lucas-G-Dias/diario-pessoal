@@ -37,9 +37,9 @@ function oracaoCard() {
 /* plano anual em destaque quando ainda não está ativo */
 function anoCTA() {
   const tem = anoCfg();
-  return `<section class="card ano-cta"><span class="eyebrow">Plano em destaque</span><h2>Ler a Bíblia toda em um ano</h2>
-    <p>De segunda a sábado: Antigo e Novo Testamento intercalados, um Salmo e um Provérbio por dia. No domingo, revisão da semana, culto e oração.</p>
-    <div class="cta-nums"><span><b>1.189</b>capítulos</span><span><b>66</b>livros</span><span><b>312</b>dias</span><span><b>20–60</b>min/dia</span></div>
+  return `<section class="card ano-cta"><span class="eyebrow">Plano em destaque</span><h2>Ler a Bíblia com um plano guiado</h2>
+    <p>Um livro de cada vez (você escolhe a ordem e quantos capítulos por dia) ou a Bíblia em um ano, com Salmo e Provérbio. No domingo, revisão da semana, culto e oração.</p>
+    <div class="cta-nums"><span><b>1.189</b>capítulos</span><span><b>66</b>livros</span><span><b>2–5</b>cap. por dia</span><span><b>20–60</b>min/dia</span></div>
     <div class="row-gap">${tem ? `<button class="btn" data-act="usarAno">${ic('play', 14)} Voltar ao plano anual</button>` : `<button class="btn" data-act="escolherAno">${ic('play', 14)} Começar o plano</button>`}<button class="btn ghost" data-act="trocarPlano">Outros planos</button></div></section>`;
 }
 
@@ -85,7 +85,7 @@ Object.assign(ACT, {
     store.set('bible/main', { ...b, read }, true); el.classList.toggle('on', !!read[k]); el.setAttribute('aria-pressed', !!read[k]);
   },
   abrirBiblia: () => { openModal('Bíblia', bibliaHTML()); $('#modal').addEventListener('close', () => render(), { once: true }); },
-  trocarPlano: () => openModal('Plano de leitura', `<div class="quick-grid one"><button class="qbtn row destaque" data-act="escolherAno"><span class="grow"><b>Bíblia em um ano</b><span class="tiny muted">Plano guiado · 312 dias + domingos de revisão</span></span>${anoCfg() ? `<span class="tiny muted">${anoFeitos()}/${ANO_N} dias</span>` : ic('chev', 16)}</button>
+  trocarPlano: () => openModal('Plano de leitura', `<div class="quick-grid one"><button class="qbtn row destaque" data-act="escolherAno"><span class="grow"><b>Plano guiado</b><span class="tiny muted">${anoCfg() ? (ehLivro() ? "Agora: um livro de cada vez" : "Agora: Bíblia em um ano") + " · trocar ou recomeçar" : "Um livro de cada vez ou Bíblia em um ano"}</span></span>${anoCfg() ? `<span class="tiny muted">${anoFeitos()}/${anoN()} dias</span>` : ic('chev', 16)}</button>
     <span class="eyebrow sec">Ou leia no seu ritmo, capítulo por capítulo</span>${Object.entries(PLANOS).map(([id, [nome]]) => { const caps = planCaps(id), l = caps.filter((k) => bibleRead()[k]).length;
     return `<button class="qbtn row" data-act="escolherPlano" data-id="${id}"><b>${nome}</b><span class="tiny muted">${l}/${caps.length} capítulos</span></button>`; }).join('')}</div>`),
   escolherPlano: (id) => { store.merge('bible/main', { plan: id }); closeModal(); },

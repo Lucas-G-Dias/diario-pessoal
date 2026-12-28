@@ -55,10 +55,25 @@ function mapaFoco(P, a) {
       ${ic(ar.icon, 16)}<b>${esc(ar.nome)}</b><small>${P.metas.some((m) => m.area === ar.id) ? Math.round(pc * 100) + '%' : 'sem metas'}</small></a>`; }).join('')}</div>`;
 }
 
+/* passo a passo do planejamento: cada etapa se marca sozinha quando é feita */
+function passosPlano(P, a) {
+  const r = P.retro || {}, ms = P.metas, fortes = ms.filter((m) => m.porque && m.seEntao).length;
+  const passos = [['Olhar para trás', `Retrospectiva de ${a - 1}: o que deu certo, o que não repetir, o que aprendeu`, !!(r.certo || r.naoRepetir || r.aprendi), 'anoRetro'],
+    ['Palavra do ano', 'Uma palavra que resume o ano que você quer viver', !!P.palavra, 'anoPalavra'],
+    ['Áreas de foco', 'De 3 a 6 áreas da vida', P.areas.length >= 3, ''],
+    ['Metas claras', 'De 1 a 3 por área, com número ou etapas', ms.length >= P.areas.length && ms.length > 0, ''],
+    ['Metas fortes', 'Por quê, obstáculo provável e plano "se acontecer, então…"', ms.length > 0 && fortes === ms.length, ''],
+    ['Revisar a cada 3 meses', 'O que avançou, o que ajustar e o foco dos próximos 3 meses', Object.keys(P.revisoes || {}).length > 0, '']];
+  const feitos = passos.filter((x) => x[2]).length;
+  return `<section class="card bloco passos-ano ${feitos === passos.length ? 'feito' : ''}">${tileHead('habit', 'var(--brand)', 'Passo a passo do planejamento', `${feitos}/${passos.length}`)}
+    <ol>${passos.map(([t, d, ok, act]) => `<li class="${ok ? 'ok' : ''}"><span class="hab-c">${ok ? ic('check', 12) : ''}</span><span class="grow"><b>${t}</b><span class="tiny muted">${d}</span></span>${act && !ok ? `<button class="btn-sm ghost" data-act="${act}">Fazer</button>` : ''}</li>`).join('')}</ol>
+    <p class="tiny muted">Metas específicas e desafiadoras rendem mais que "fazer o melhor"; pensar no obstáculo e combinar o que fazer quando ele vier ajuda a cumprir. Fontes em docs/boas-praticas.md.</p></section>`;
+}
 function metaHTML(m) {
   const pr = progressoMeta(m), feito = pr.pct >= 1 && (m.tipo !== 'etapas' || pr.alvo > 0);
   return `<div class="meta-ano ${feito ? 'feito' : ''}"><div class="row-between"><b>${esc(m.titulo)}</b><button class="icon-btn" data-act="anoEditarMeta" data-id="${m.id}" aria-label="Editar ${esc(m.titulo)}">${ic('edit', 15)}</button></div>
-    <span class="tiny muted">${pr.txt}${m.tipo === 'auto' ? ' · automática' : ''}</span>${progressBar(pr.pct, feito ? 'green' : 'gold')}
+    <span class="tiny muted">${pr.txt}${m.tipo === 'auto' ? ' · automática' : ''}${m.tri ? ` · foco no ${m.tri}º trimestre` : ''}</span>${progressBar(pr.pct, feito ? 'green' : 'gold')}
+    ${m.porque || m.seEntao || m.passo ? `<div class="meta-forte">${m.porque ? `<span><b>Por quê:</b> ${esc(m.porque)}</span>` : ''}${m.seEntao ? `<span><b>Se atrapalhar:</b> ${esc(m.seEntao)}</span>` : ''}${m.passo ? `<span><b>Primeiro passo:</b> ${esc(m.passo)}</span>` : ''}</div>` : ''}
     ${m.tipo === 'numero' ? `<div class="mini-bts"><button data-act="anoNumero" data-id="${m.id}">${ic('edit', 13)} Atualizar valor</button></div>` : ''}
     ${m.tipo === 'etapas' ? `<div class="etapas">${(m.etapas || []).map((e) => `<button class="hab-l ${e.ok ? 'on' : ''}" data-act="anoEtapa" data-id="${m.id}:${e.id}" aria-pressed="${!!e.ok}"><span class="hab-c">${e.ok ? ic('check', 13) : ''}</span><span class="grow">${esc(e.t)}</span>${e.ok && e.em ? `<span class="bl-m">${shortDate(e.em)}</span>` : ''}</button>`).join('')}
       <input class="etapa-nova" data-chg="anoNovaEtapa" data-id="${m.id}" placeholder="+ Nova etapa (Enter)" aria-label="Nova etapa de ${esc(m.titulo)}" maxlength="90"></div>` : ''}</div>`;
@@ -72,18 +87,18 @@ VIEWS.meuano = () => {
   const hero = `<section class="card bloco palavra-ano ${P.palavra ? 'feito' : ''}">${tileHead('sparkle', 'var(--brand)', 'Palavra do ano')}
     ${P.palavra ? `<b class="palavra grad-t">${esc(P.palavra)}</b>${P.porque ? `<p class="serif porque">${esc(P.porque)}</p>` : ''}` : '<p class="muted">Uma palavra que resume o ano que você quer viver. Ex.: Constância, Raiz, Coragem.</p>'}
     <button class="btn-sm ${P.palavra ? 'ghost' : ''}" data-act="anoPalavra">${ic('edit', 13)} ${P.palavra ? 'Mudar' : 'Escolher a palavra'}</button></section>`;
-  if (!P.areas.length) return `${head}${hero}<section class="card bloco">${tileHead('target', '#bf5af2', 'Áreas de foco')}
+  if (!P.areas.length) return `${head}${passosPlano(P, a)}${hero}<section class="card bloco">${tileHead('target', '#bf5af2', 'Áreas de foco')}
     <p class="muted">Escolha de 3 a 6 áreas da vida para cuidar em ${a}. Depois, cada área ganha as suas metas.</p>
     <div class="hab-chips">${AREAS_ANO.map(([k, n, i]) => `<button class="chip" data-act="anoAddArea" data-id="${k}">${ic(i, 14)} ${n}</button>`).join('')}<button class="chip" data-act="anoAreaNova">${ic('plus', 14)} Outra</button></div></section>`;
   const areas = P.areas.map((ar) => { const ms = P.metas.filter((m) => m.area === ar.id), sug = (SUG_ANO[ar.id] || []).filter(([tt]) => !ms.some((m) => m.titulo === tt));
     return `<section class="card bloco area-ano" id="area-${ar.id}" style="--c:${ar.cor}"><div class="bl-h"><span class="bl-ic" style="--c:${ar.cor}">${ic(ar.icon, 15)}</span><span class="bl-l">${esc(ar.nome)}</span>
       <span class="bl-m">${ms.length ? Math.round(pctArea(P, ar.id) * 100) + '%' : ''}</span><button class="bl-go" data-act="anoArea" data-id="${ar.id}" aria-label="Editar área ${esc(ar.nome)}">${ic('edit', 14)}</button></div>
-      ${ms.map(metaHTML).join('') || '<p class="tiny muted">Nenhuma meta nesta área ainda.</p>'}
+      ${ms.map(metaHTML).join('') || '<p class="tiny muted">Nenhuma meta nesta área ainda.</p>'}${ms.length > 3 ? '<p class="tiny dois">Mais de 3 metas numa área costuma dividir a energia. Vale escolher as principais.</p>' : ''}
       ${sug.length ? `<div class="hab-chips sug">${sug.map(([tt], i) => `<button class="chip" data-act="anoSugestao" data-id="${ar.id}:${i}">${ic('plus', 13)} ${esc(tt)}</button>`).join('')}</div>` : ''}
       <button class="btn ghost wide" data-act="anoNovaMeta" data-id="${ar.id}">${ic('plus', 14)} Meta nesta área</button></section>`; }).join('');
   const R = P.revisoes[tri] || {}, meses = Array.from({ length: 12 }, (_, i) => { const k = `${a}-${pad(i + 1)}`, n = P.metas.flatMap((m) => m.etapas || []).filter((e) => e.ok && e.em?.startsWith(k)).length;
     return `<div class="mes-c ${dentro && t.startsWith(k) ? 'hoje' : ''} ${dentro && k < t.slice(0, 7) ? 'passou' : ''}"><small>${MESES[i]}</small><b>${n || ''}</b></div>`; }).join('');
-  return `${head}<div class="ano-topo">${hero}<section class="card bloco">${tileHead('target', '#bf5af2', 'Áreas de foco', `${P.areas.length}`)}${mapaFoco(P, a)}
+  return `${head}${passosPlano(P, a)}<div class="ano-topo">${hero}<section class="card bloco">${tileHead('target', '#bf5af2', 'Áreas de foco', `${P.areas.length}`)}${mapaFoco(P, a)}
       <div class="hab-chips centro-l">${AREAS_ANO.filter(([k]) => !P.areas.some((x) => x.id === k)).map(([k, n, i]) => `<button class="chip" data-act="anoAddArea" data-id="${k}">${ic('plus', 12)} ${n}</button>`).join('')}<button class="chip" data-act="anoAreaNova">${ic('plus', 12)} Outra área</button></div></section></div>
     <div class="bento ano-areas">${areas}</div>
     <div class="ano-baixo"><section class="card bloco">${tileHead('habit', 'var(--brand)', `Os 12 meses de ${a}`, 'etapas concluídas')}<div class="meses">${meses}</div></section>

@@ -74,7 +74,7 @@ function tileDevocional() {
   const t = today(), v = verseOfDay(), ano = store.doc('bible/main')?.plan === 'ano' && anoCfg(), feito = devoOn(t);
   let corpo;
   if (ano && dow(t) === 0) corpo = `<b class="bl-t">Domingo de revisão</b><button class="btn-sm" data-act="anoDomingo" data-id="${t}">Abrir</button>`;
-  else if (ano && t >= ano.start && anoIdxOn(t) >= 0) { const i = anoIdxOn(t); corpo = `<span class="bl-sub">Dia ${i + 1} de ${ANO_N}</span><b class="bl-t">${anoRefs(i)}</b>${feito ? `<span class="tag ok">${ic('check', 12)} feito</span>` : `<button class="btn-sm" data-act="anoAbrir" data-id="${i}">${ic('play', 12)} Abrir</button>`}`; }
+  else if (ano && t >= ano.start && anoIdxOn(t) >= 0) { const i = anoIdxOn(t); corpo = `<span class="bl-sub">Dia ${i + 1} de ${anoN()}</span><b class="bl-t">${anoRefs(i)}</b>${feito ? `<span class="tag ok">${ic('check', 12)} feito</span>` : `<button class="btn-sm" data-act="anoAbrir" data-id="${i}">${ic('play', 12)} Abrir</button>`}`; }
   else corpo = feito ? `<span class="tag ok">${ic('check', 12)} devocional feito</span>` : `<button class="btn-sm" data-act="novoDevocional">${ic('pen', 12)} Fazer o devocional</button>`;
   return `<section class="card bloco devo-t ${feito ? 'feito' : ''}">${tileHead('cross', AREAS.devocional[2], 'Devocional', '', 'devocional')}${corpo}
     <blockquote class="serif">“${esc(v[1])}”<span>${esc(v[0])}</span></blockquote></section>`;
@@ -121,11 +121,12 @@ function lendoMini() {
 
 VIEWS.inicio = () => {
   const on = cfg().inicio, dieta = areaOn('dieta');
-  const blocos = [on.habitos && tileHabitos(), on.top3 && tileTop3(),
-    (on.agua && dieta) || (on.leitura && areaOn('leitura')) ? `<div class="par">${on.agua && dieta ? tileAgua() : ''}${on.leitura && areaOn('leitura') ? tileLeitura() : ''}</div>` : '',
-    on.dieta && dieta && tileRefeicoes(), on.devocional && areaOn('devocional') && tileDevocional(), on.treino && areaOn('treino') && tileTreino(),
-    on.checkin && tileCheckin(), on.linha && tileLinha()].filter(Boolean).join('');
-  return `${tileHoje()}<div class="bento">${blocos}</div>`;
+  /* três colunas montadas de propósito no computador; no celular vira uma lista na ordem do número (água e leitura lado a lado) */
+  const A = [[1, on.habitos && tileHabitos()], [2, on.top3 && tileTop3()], [6, on.estudos && areaOn('estudos') && tileEstudos()], [9, on.linha && tileLinha()]];
+  const ag = on.agua && dieta, le = on.leitura && areaOn('leitura'), par = ag && le ? 'meio' : '';
+  const B = [[3, ag && tileAgua(), par], [4, le && tileLeitura(), par], [5, on.dieta && dieta && tileRefeicoes()]];
+  const C = [[6, on.devocional && areaOn('devocional') && tileDevocional()], [7, on.treino && areaOn('treino') && tileTreino()], [8, on.checkin && tileCheckin()]];
+  return `${tileHoje()}<div class="painel-dia">${mural(A, B, C)}</div>`;
 };
 
 Object.assign(ACT, {

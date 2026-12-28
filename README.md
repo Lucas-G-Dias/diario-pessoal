@@ -1,7 +1,7 @@
 # Ritmo: mapa do projeto
 
 **Ritmo** (antes "Diário Pessoal"): PWA pessoal com hábitos, treino (musculação), leitura, devocional, escrita, dieta, saúde, metas e conquistas, tudo gamificado (sequência com escudos e
-72 medalhas em 4 níveis; o XP é calculado por dentro mas não aparece na tela) e com lembretes por push. HTML + JS puro, sem build. Publicado pelo GitHub Pages.
+76 medalhas em 4 níveis; o XP é calculado por dentro mas não aparece na tela) e com lembretes por push. HTML + JS puro, sem build. Publicado pelo GitHub Pages.
 Dados no Supabase (projeto `kvywtrdukwevesgbjghd`, São Paulo; login por e-mail e senha, tabela `docs` por usuário).
 Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em português do Brasil.
 
@@ -14,7 +14,8 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `js/04-efeitos.js` | XP flutuante, confete, vibração, bipe, anel `ring()`, medalha `medalSVG()`, `progressBar()` |
 | `js/04a-grafico.js` | `lineChart()` gráfico de linha interativo (toque/mouse mostra o ponto), usado em Saúde e exercícios |
 | `js/05-inicio.js` | Início em mosaico (`.bento` de blocos `.card.bloco`, cabeçalho `tileHead()`): o dia (anel da missão + sequência), hábitos, Top 3, água (copo), leitura (−/+), refeições, devocional com versículo, treino, humor e energia, uma linha por dia (`dia/<data>`); liga/desliga em `config/main.inicio` |
-| `js/06-habitos.js` | hábitos simples e com contagem, força do hábito, % hoje/7 dias/mês, pausar/retomar |
+| `js/06-habitos.js` | hábitos simples e com contagem, força do hábito, % hoje/7 dias/mês, pausar/retomar; campos `ancora` (gatilho "depois de…"), `minima` (versão mínima) e `porque` |
+| `js/06a-habitos-guia.js` | assistente de hábitos (`LIB_HAB` por área, com versão mínima, gatilho e porquê), dicas de como criar hábito, `falhouOntem()` para o aviso "não deixe falhar duas vezes" |
 | `js/07-treino.js` | biblioteca `EXS`, 1RM (Epley), histórico por exercício, séries por músculo, recordes, aba Treino |
 | `js/07a-animacoes.js` | boneco animado (SVG) por padrão de movimento (`MOV`, `EX_MOV`) e dicas de execução |
 | `js/08a-treino-mais.js` | preferências por exercício (`config/exprefs`: descanso, faixa, anotação), sugestão de carga (progressão dupla), editar treino salvo |
@@ -23,13 +24,15 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `js/10-biblia.js` | livros e capítulos da Bíblia, planos de leitura, versículos do dia |
 | `js/11-devocional.js` | devocional SOAP, plano bíblico, grade de capítulos, pedidos de oração |
 | `js/10a-ano-dados.js` | dados do plano "Bíblia em um ano" (`ANO`: 312 dias, Salmos, livros) e resumos dos 66 livros (`LIVROS`) |
-| `js/11a-ano.js` | Bíblia em um ano: datas (âncoras, domingos livres), cartão do Devocional, dia guiado (completo/curto), domingo de revisão |
+| `js/11a-ano.js` | plano bíblico guiado: `plano/ano.tipo` = 'livro' (um livro de cada vez, `planoLivro(ordemLivros, caps)`, diário em `livlog/`, devocional em `devos/liv-<i>`) ou o anual (`ANO.plan`, `anolog/`); use sempre `diasPlano()`, `anoN()`, `logPre()`, `psOf()`/`pvOf()` (null no plano livro). Bíblia em um ano: datas (âncoras, domingos livres), cartão do Devocional, dia guiado (completo/curto), domingo de revisão |
 | `js/11c-devo-abas.js` | abas do Devocional: Calendário, Progresso (capítulos, constância, estante), Livros, Diário e Oração |
 | `js/11b-ano-acoes.js` | ações do plano anual: concluir (cria `devos/` e marca `bible/main`), reorganizar, calendário, livros |
 | `js/12a-saude.js` | Saúde: peso, medidas, pressão (`medidas/`), exames de sangue com faixas de referência (`exames/`, `EXAMES`) |
 | `js/12b-dieta.js` | Dieta: plano de refeições (`config/dieta`), marcar no plano/fora/pulei por dia (`dietalog/<dia>`), água, adesão (no plano 1, fora 0,5, pulei 0) |
 | `js/12c-dieta-editar.js` | Dieta: folha de cada refeição (marcar, anotar, editar, apagar), nova refeição, ajustes, modo "Editar plano" (`planoEditor()`, `S.dietaEdit`: linhas editáveis com lixeira, modelos de 3 a 6 refeições `MODELOS_DIETA`) |
 | `js/12d-agua.js` | Água: ml do dia em `dietalog/<dia>` (`ml`, `goles` com hora; antigo `agua` em copos de 250 ml), meta e botões rápidos em `config/dieta` (`aguaMl`, `aguaRapido`), `aguaCard()` no Início e na Dieta, desfazer, quantidade personalizada (aceita vírgula) |
+| `js/12e-estudos.js` | Estudos (`VIEWS.estudos`): matérias (`materias/`), sessões (`estudo/`) com cronômetro (`session/estudo`), revisões espaçadas em 1, 3, 7, 14 e 30 dias (`revisoesHoje()`), bloco `tileEstudos()` no Início |
+| `js/12f-estudos-acoes.js` | Estudos: criar matéria, começar/terminar sessão com "teste-se" (`lembrei`), marcar revisão, aviso de pausa `tickEstudo()` (chamado no relógio de 16-boot.js) |
 | `js/12-escrita.js` | diário: humor, gratidão, pergunta do dia, contagem de palavras |
 | `js/13-metas.js` | metas (repetem por semana/mês/ano), `statsOf(período)`, relatório mês a mês, barras de 6 meses |
 | `js/13b-meu-ano.js` | Meu <ano> (`VIEWS.meuano`, `anoPlano()`: de novembro em diante planeja o ano seguinte): palavra do ano, áreas em bolhas (`mapaFoco`), metas do ano automáticas/número/etapas (`progressoMeta`, `FONTES`, `SUG_ANO`), 12 meses, revisão por trimestre (`planos/<ano>`) |
@@ -62,6 +65,8 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 ## Padrões
 - **Sempre responsivo**: toda tela precisa funcionar de 360 px (celular pequeno) a 1440 px (monitor), passando por tablet. Use `minmax(0, 1fr)` em grades, nada de largura fixa que vaze, e rode `node tests/responsivo.cjs` (com `python3 -m http.server 8765` aberto) antes de publicar: ele tem de dizer "nenhum vazamento".
 - Cartões de alturas diferentes lado a lado no computador: use `mural([[1, htmlA], [3, htmlC]], [[2, htmlB], [4, htmlD]])` (01-base.js), duas colunas independentes sem buraco; o número é a ordem no celular. Devocional e Saúde usam colunas CSS em `.dev-body`.
+- Testes antes de publicar: `node tests/responsivo.cjs` ("nenhum vazamento") **e** `node tests/sobreposicao.cjs` ("nenhuma sobreposição").
+- Boas práticas (hábitos, metas, estudos, saúde, leitura bíblica) e as fontes ficam em `docs/boas-praticas.md`; siga-as ao criar recursos novos.
 - Respiro: no computador as páginas são grade com `gap: 20px` (não use margem nos cartões); formulários com `label` 16px e `.form-actions` 20px.
 - Navegação: Progresso = Semana · Metas · Medalhas e Corpo = Dieta e água · Saúde (abas no topo, `AREA_GRUPO`/`GRUPO_ABAS` em 16-boot.js); Devocional com 3 abas (Hoje, Plano, Oração e diário); Ajustes em seções `details.ajs` (`S.ajOpen`).
 - Sem XP na tela: não mostre "+N XP" nem nível; `floatXP()` só vibra. O que aparece é sequência e medalhas.
@@ -69,7 +74,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 - Personalização, perfil e recomeçar valem igual no celular e no computador (mesmos dados, mesmo `config/main`).
 - Caminhos: `config/main`, `config/seen`, `books/`, `quotes/`, `reading/<data>`, `habits/`, `habitlog/<data>`, `workouts/`, `routines/`,
   `exercises/`, `session/treino`, `session/leitura`, `goals/`, `devos/`, `bible/main`, `prayers/`, `journal/`, `covers/`, `config/foto`,
-  `plano/ano`, `anolog/<dia>`, `anodom/<data>`, `session/ano`, `config/exprefs`, `medidas/`, `exames/`, `semana/<segunda>`, `config/dieta`, `dietalog/<dia>`, `dia/<data>`, `planos/<ano>`.
+  `plano/ano`, `anolog/<dia>`, `anodom/<data>`, `session/ano`, `config/exprefs`, `medidas/`, `exames/`, `semana/<segunda>`, `config/dieta`, `dietalog/<dia>`, `dia/<data>`, `planos/<ano>` (com `retro` e metas com `porque`, `obstaculo`, `seEntao`, `passo`, `tri`), `livlog/<i>`, `materias/`, `estudo/`, `session/estudo`.
 - Número digitado pela pessoa (litros, quilos): campo `type="text" inputmode="decimal"` e troca de vírgula por ponto, porque no Brasil se digita "0,4".
 - Dieta: refeição nova guarda `desde` (só conta a partir do dia em que entrou); apagar guarda `ate` (some do plano, histórico continua); dia na dieta = adesão de 80% ou mais.
 - Plano anual "na ordem" (padrão; `plano/ano.ordem === false` mantém as datas): a primeira leitura não feita que ficou para trás vira a de hoje (`anoAncoras()` calcula âncoras virtuais, nada é gravado); `lembretes/index.ts` faz a mesma conta.

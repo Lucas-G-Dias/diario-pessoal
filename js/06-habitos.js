@@ -41,7 +41,7 @@ function habitCard(h, i) {
     : `<button class="hcheck ${ok ? 'on' : ''}" data-act="marcarHabito" data-id="${h.id}" ${due ? '' : 'disabled'} aria-pressed="${ok}" aria-label="${ok ? 'Desmarcar' : 'Marcar'} ${esc(h.name)} ${diaNome(dia)}">${ok ? ic('check', 20) : ''}</button>`;
   return `<section class="card habit" data-sid="${h.id}" style="--hc:${cor};--i:${i}">${dragHandle(h.name)}
     <div class="row-between">${btn}
-    <div class="grow"><strong class="serif lg">${esc(h.name)}</strong><span class="tiny muted">${diasTexto(h.days)}${t > 1 ? ` · ${t}× ao dia` : ''}${h.time ? ' · ' + h.time : ''}${due ? '' : ` · folga ${diaNome(dia)}`}</span></div>
+    <div class="grow"><strong class="serif lg">${esc(h.name)}</strong>${h.ancora || h.minima ? `<span class="tiny hab-receita">${h.ancora ? esc(h.ancora) : ''}${h.ancora && h.minima ? ' · ' : ''}${h.minima ? `mínimo: ${esc(h.minima)}` : ''}</span>` : ''}${dia === today() && !ok && falhouOntem(h) ? `<span class="tiny dois">${ic('flame', 11)} Ontem ficou sem. Não deixe falhar duas vezes.</span>` : ''}<span class="tiny muted">${diasTexto(h.days)}${t > 1 ? ` · ${t}× ao dia` : ''}${h.time ? ' · ' + h.time : ''}${due ? '' : ` · folga ${diaNome(dia)}`}</span></div>
     <div class="hnums"><span class="hstreak" title="Sequência">${ic('flame', 15)}<b>${s}</b></span><span class="tiny muted">${pctTxt(mes)} no mês</span></div>
     <button class="icon-btn" data-act="editarHabito" data-id="${h.id}" aria-label="Editar hábito ${esc(h.name)}">${ic('edit', 18)}</button></div>
     <div class="hgrid" role="group" aria-label="Últimos 28 dias de ${esc(h.name)}. Toque num dia para marcar ou desmarcar.">${grade}</div>
@@ -50,14 +50,15 @@ function habitCard(h, i) {
 
 VIEWS.habitos = () => {
   const ativos = activeHabits(), pausados = habits().filter((h) => h.paused);
-  const vazio = `<div class="card empty"><em class="serif lg">Nenhum hábito ativo.</em><p class="muted">Toque para adicionar:</p>
+  const vazio = `<div class="card empty"><em class="serif lg">Nenhum hábito ativo.</em><p class="muted">Comece com 1 a 3. O assistente mostra hábitos com versão mínima e gatilho:</p><button class="btn" data-act="guiaHabitos">${ic('sparkle', 14)} Escolher com ajuda</button><p class="muted">Ou toque para adicionar:</p>
     <div class="hab-chips center">${SUGESTOES.map((s, i) => `<button class="chip" data-act="sugestaoHabito" data-id="${i}">${ic('plus', 14)}${esc(s[0])}</button>`).join('')}</div></div>`;
   const dia = habDia(), passado = dia !== today();
   const nav = `<div class="dia-nav ${passado ? 'passado' : ''}"><button class="icon-btn" data-act="habDiaNav" data-id="-1" aria-label="Dia anterior" ${dia <= addDays(today(), -30) ? 'disabled' : ''}>${ic('chev', 16)}</button>
     <span class="grow"><b>${passado ? `Marcando ${diaNome(dia)}` : 'Hoje'}</b><span class="tiny muted">${longDate(dia)}</span></span>
     ${passado ? `<button class="btn-sm" data-act="habDiaNav" data-id="0">Voltar para hoje</button>` : `<button class="btn-sm ghost" data-act="habDiaNav" data-id="-1">Ontem</button>`}
     <button class="icon-btn prox" data-act="habDiaNav" data-id="1" aria-label="Próximo dia" ${passado ? '' : 'disabled'}>${ic('chev', 16)}</button></div>`;
-  return `<header class="top"><h1 class="serif">Hábitos</h1><button class="btn-sm" data-act="novoHabito">${ic('plus', 16)} Hábito</button></header>
+  return `<header class="top"><h1 class="serif">Hábitos</h1><div class="row-gap tight"><button class="btn-sm ghost" data-act="guiaHabitos">${ic('sparkle', 14)} Sugestões</button><button class="btn-sm" data-act="novoHabito">${ic('plus', 16)} Hábito</button></div></header>
+    ${ativos.length > 8 ? `<p class="card dica-hab tiny">${ic('sparkle', 13)} Você tem ${ativos.length} hábitos. Poucos por vez vingam melhor: que tal pausar os que não são prioridade agora?</p>` : ''}
     ${ativos.length ? nav + habitResumo() + `<div data-sort="habits" class="sort-list">${ativos.map(habitCard).join('')}</div>` : vazio}
     ${pausados.length ? `<h3 class="eyebrow sec">Pausados · ${pausados.length}</h3><section class="card list">${pausados.map((h) => `<div class="w-row"><div class="grow"><strong>${esc(h.name)}</strong>
       <span class="tiny muted">pausado desde ${shortDate(h.pauses[h.pauses.length - 1].from)} · o histórico continua guardado</span></div>
@@ -74,6 +75,9 @@ function formHabito(h = {}) {
     : `<button type="button" class="btn ghost" data-act="pausarHabito" data-id="${h.id}">Pausar</button>`;
   return `<form data-form="habito" data-id="${h.id || ''}">
     <label>Nome do hábito<input name="name" required value="${esc(h.name)}" placeholder="Ex.: Beber água" autocomplete="off"></label>
+    <label>Gatilho <span class="tiny muted">(o que você já faz e puxa o hábito)</span><input name="ancora" value="${esc(h.ancora || '')}" placeholder="Ex.: Depois de escovar os dentes" autocomplete="off" maxlength="80"></label>
+    <label>Versão mínima <span class="tiny muted">(para os dias difíceis)</span><input name="minima" value="${esc(h.minima || '')}" placeholder="Ex.: Ler 1 página" autocomplete="off" maxlength="80"></label>
+    ${h.porque ? `<p class="tiny muted">${esc(h.porque)}</p><input type="hidden" name="porque" value="${esc(h.porque)}">` : ''}${h.id ? '' : `<button type="button" class="link" data-act="guiaHabitos">${ic('sparkle', 13)} Ver sugestões de hábitos</button>`}
     <fieldset><legend>Em quais dias</legend><div class="days">${DIAS.map((d, i) => `<label class="day"><input type="checkbox" name="d${i}" ${days.includes(i) ? 'checked' : ''}><span>${d.slice(0, 3)}</span></label>`).join('')}</div></fieldset>
     <div class="grid2"><label>Vezes por dia<input name="target" type="number" min="1" max="50" inputmode="numeric" value="${h.target || 1}"></label>
     <label>Lembrete<input name="time" type="time" value="${esc(h.time || '')}"></label></div>
@@ -109,6 +113,6 @@ Object.assign(ACT, {
 FORMS.habito = (v, f) => {
   const id = f.dataset.id || uid(), days = DIAS.map((_, i) => (v['d' + i] ? i : -1)).filter((i) => i >= 0);
   if (!days.length) { toast('Escolha pelo menos um dia'); return; }
-  store.set('habits/' + id, { ...(store.doc('habits/' + id) || { created: today() }), name: v.name.trim(), days: days.length === 7 ? [] : days, time: v.time || '', target: clamp(Number(v.target) || 1, 1, 50), color: v.color || HCORES[0] });
+  store.set('habits/' + id, { ...(store.doc('habits/' + id) || { created: today() }), name: v.name.trim(), days: days.length === 7 ? [] : days, time: v.time || '', target: clamp(Number(v.target) || 1, 1, 50), color: v.color || HCORES[0], ancora: (v.ancora || '').trim(), minima: (v.minima || '').trim(), porque: v.porque || store.doc('habits/' + id)?.porque || '' });
   closeModal();
 };
