@@ -1,18 +1,10 @@
-/* ============ Conquistas: nível, XP por área, recordes, mapa do ano e medalhas ============ */
+/* ============ Conquistas: medalhas, sequência, recordes e mapa do ano (sem XP) ============ */
 function heroNivel(g) {
-  const L = g.level, ganhas = g.conq.reduce((a, c) => a + c.tier, 0);
-  return `<section class="card nivel-hero"><div class="nivel-seal">${ring(L.pct, 'var(--gold)', 132, `<b class="serif">${L.n}</b><small>NÍVEL</small>`)}</div>
-    <h2 class="serif">${L.title}</h2><span class="muted">${fmt(g.xp)} XP · faltam ${fmt(L.falta)} para o nível ${L.n + 1}</span>
-    <div class="stats three"><div><b class="serif">${ganhas}</b><span>de ${CONQ.length * 4} medalhas</span></div><div><b class="serif">${g.best}</b><span>melhor sequência</span></div>
+  const ganhas = g.conq.reduce((a, c) => a + c.tier, 0), total = CONQ.length * 4;
+  return `<section class="card nivel-hero"><div class="nivel-seal">${ring(ganhas / total, 'var(--gold)', 132, `<b class="serif">${ganhas}</b><small>MEDALHAS</small>`)}</div>
+    <h2 class="serif">${plural(g.streak, 'dia seguido', 'dias seguidos')}</h2><span class="muted">${ganhas} de ${total} medalhas · cada uma tem 4 níveis: bronze, prata, ouro e diamante</span>
+    <div class="stats three"><div><b class="serif">${g.streak}</b><span>sequência atual</span></div><div><b class="serif">${g.best}</b><span>melhor sequência</span></div>
     <div><b class="serif">${g.shields}</b><span>${g.shields === 1 ? 'escudo' : 'escudos'}</span></div></div></section>`;
-}
-
-function xpAreas(g) {
-  const ent = Object.entries(g.xpArea).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...ent.map((e) => e[1]));
-  if (!ent.length) return '';
-  return `<section class="card"><span class="eyebrow">De onde vem seu XP</span>${ent.map(([k, v], i) => { const [nome, icon, cor] = AREAS[k];
-    return `<div class="xp-row" style="--i:${i}"><span class="xp-ic" style="color:${cor}">${ic(icon, 18)}</span><span class="grow">${nome}</span><b>${fmt(v)}</b>
-      <div class="bar"><i style="width:${(v / max) * 100}%;background:${cor}"></i></div></div>`; }).join('')}</section>`;
 }
 
 function recordes(g) {
@@ -48,11 +40,8 @@ function medalhas(g) {
 VIEWS.conquistas = () => {
   const g = game();
   return `<header class="top"><h1 class="serif">Conquistas</h1></header>${heroNivel(g)}
-    <h3 class="eyebrow sec">Medalhas</h3>${medalhas(g)}${mural([[1, xpAreas(g)], [3, mapaAno(g)]], [[2, recordes(g)], [4, comoGanhar()]])}`;
+    <h3 class="eyebrow sec">Medalhas</h3>${medalhas(g)}${mural([[1, recordes(g)]], [[2, mapaAno(g)]])}`;
 };
-const comoGanhar = () => `<section class="card"><span class="eyebrow">Como ganhar XP</span><div class="xp-table">${[['Hábito cumprido', XP.habito], ['Página lida', XP.pagina], ['Livro terminado', XP.livro], ['Citação', XP.citacao],
-      ['Treino', XP.treino], ['Recorde pessoal', XP.pr], ['Devocional', XP.devocional], ['Capítulo da Bíblia', XP.capitulo], ['Oração respondida', XP.oracao],
-      ['Entrada no diário', `${XP.diario}–${XP.diario + 10}`], ['Missão do dia', XP.diaCompleto], ['Meta batida', XP.meta]].map(([n, v]) => `<span>${n}</span><b>+${v}</b>`).join('')}</div></section>`;
 
 ACT.verConquista = (id) => {
   const c = game().conq.find((x) => x.id === id);

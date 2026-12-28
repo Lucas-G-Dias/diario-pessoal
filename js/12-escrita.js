@@ -25,7 +25,7 @@ VIEWS.escrita = () => {
   const porMes = {}; js.slice(0, 20).forEach((j) => { (porMes[j.date.slice(0, 7)] ||= []).push(j); });
   return `<header class="top"><h1 class="serif">Escrita</h1><span class="tag">${ic('flame', 13)} ${escritaStreak()}</span></header>
     <button class="card cta prompt" data-act="novaEntrada" data-id="prompt"><span class="eyebrow">Pergunta do dia</span><strong class="serif lg">${esc(perguntaDoDia())}</strong>
-      <span class="tiny muted">${hoje.length ? `Você já escreveu ${hoje.length === 1 ? 'uma vez' : hoje.length + ' vezes'} hoje · escrever de novo` : `Toque para responder · +${XP.diario} XP`}</span></button>
+      <span class="tiny muted">${hoje.length ? `Você já escreveu ${hoje.length === 1 ? 'uma vez' : hoje.length + ' vezes'} hoje · escrever de novo` : `Toque para responder`}</span></button>
     <div class="quick-grid three"><button class="qbtn" data-act="novaEntrada" data-id="livre">${ic('pen', 22)}<b>Livre</b></button>
       <button class="qbtn" data-act="novaEntrada" data-id="gratidao">${ic('heart', 22)}<b>Gratidão</b></button><button class="qbtn" data-act="novaEntrada" data-id="noite">${ic('sun', 22)}<b>Fim do dia</b></button></div>
     <section class="card"><div class="stats three"><div><b class="serif">${js.length}</b><span>entradas</span></div><div><b class="serif">${fmt(total)}</b><span>palavras</span></div><div><b class="serif">${escritaStreak()}</b><span>dias seguidos</span></div></div>
@@ -61,5 +61,5 @@ FORMS.entrada = (v, f) => {
   const id = f.dataset.id || uid(), novo = !f.dataset.id, old = store.doc('journal/' + id) || { date: today(), time: new Date().toTimeString().slice(0, 5) };
   const txt = v.text.trim(), w = words(txt) + words(grat.join(' '));
   store.set('journal/' + id, { ...old, mood: Number(v.mood) || 0, prompt: f.dataset.prompt || '', text: txt, grat: grat.some(Boolean) ? grat : [], words: w });
-  closeModal(); if (novo) { const xp = XP.diario + Math.min(10, Math.floor(w / 50)); floatXP(`+${xp} XP`); toast(`Entrada salva · ${w} palavras · +${xp} XP`); } checkFullDay();
+  closeModal(); if (novo) { floatXP(); toast(`Entrada salva · ${w} palavras`); } checkFullDay();
 };

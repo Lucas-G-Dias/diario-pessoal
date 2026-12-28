@@ -18,7 +18,7 @@ function registrosEntre(de, ate, areas) {
     const keys = Object.entries(bibleRead()).filter(([, d]) => entreDatas(d, de, ate)).map(([k]) => k);
     if (keys.length) out.push({ area: 'devocional', path: 'bible/main', keys, txt: plural(keys.length, 'capítulo lido', 'capítulos lidos') });
   }
-  if (A.has('escrita')) porCampo('journal', 'escrita', (d) => plural(d.words || 0, 'palavra', 'palavras'));
+  if (A.has('escrita')) { porCampo('journal', 'escrita', (d) => plural(d.words || 0, 'palavra', 'palavras')); porDia('dia', 'escrita', () => 'top 3, uma linha e check-in'); }
   if (A.has('dieta')) porDia('dietalog', 'dieta', (d) => { const n = Object.keys(d.r || {}).length, ml = d.ml ?? (d.agua || 0) * 250; return [n ? plural(n, 'refeição', 'refeições') : '', ml ? litros(ml) + ' de água' : ''].filter(Boolean).join(' · ') || 'registro vazio'; });
   if (A.has('saude')) { porCampo('medidas', 'saude', (d) => (d.peso ? `peso ${fmt(d.peso)} kg` : 'medidas')); porCampo('exames', 'saude', (d) => esc(d.lab || 'exame')); }
   return out;

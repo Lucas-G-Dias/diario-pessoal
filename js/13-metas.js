@@ -1,6 +1,6 @@
 /* ============ Metas e relatório mês a mês ============
    Uma meta: goals/<id> { kind, target, period: semana|mes|ano, habitId?, title?, progress?: { <periodo>: n }, created }
-   Ela se repete sozinha a cada período; cada período batido vale XP.meta. */
+   Ela se repete sozinha a cada período; cada período batido conta nas medalhas. */
 const monthLabel = (k) => { const m = MESES_L[Number(k.slice(5, 7)) - 1]; return `${m[0].toUpperCase() + m.slice(1)} de ${k.slice(0, 4)}`; };
 const shiftMonth = (k, n) => { const d = new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1 + n, 15); return isoOf(d).slice(0, 7); };
 const daysBetween = (a, b) => { const out = []; for (let d = a; d <= b; d = addDays(d, 1)) out.push(d); return out; };
@@ -80,7 +80,7 @@ function goalsHit() {
 
 function goalCard(g) {
   const st = goalStatus(g), k = KINDS[g.kind] || KINDS.manual;
-  const chip = st.hit ? `<span class="tag ok">${ic('check', 14)} batida · +${XP.meta} XP</span>`
+  const chip = st.hit ? `<span class="tag ok">${ic('check', 14)} batida</span>`
     : st.onPace ? '<span class="tag">no ritmo</span>' : '<span class="tag warn">atrás do ritmo</span>';
   const falta = st.hit ? '' : k.pct ? `alvo ${g.target}%` : `faltam ${fmt(st.falta)}`;
   return `<section class="card goal ${st.hit ? 'hit' : ''}"><div class="row-between"><div class="grow"><strong class="serif lg">${esc(goalTitle(g))}</strong>
@@ -118,7 +118,7 @@ function monthBars(label, fn, suf = '') {
 
 VIEWS.metas = () => {
   const gs = goals(), k = S.month || today().slice(0, 7);
-  const metasLista = gs.length ? gs.map(goalCard).join('') : `<div class="card empty"><em class="serif lg">Nenhuma meta ainda.</em><p class="muted">Cada meta batida vale ${XP.meta} XP. Comece com uma:</p>
+  const metasLista = gs.length ? gs.map(goalCard).join('') : `<div class="card empty"><em class="serif lg">Nenhuma meta ainda.</em><p class="muted">Comece com uma:</p>
       <div class="hab-chips">${SUG_METAS.map(([kd, t, p], i) => `<button class="chip" data-act="sugestaoMeta" data-id="${i}">${ic('plus', 14)}${esc(goalTitle({ kind: kd, target: t }))} ${PERIODOS[p]}</button>`).join('')}</div></div>`;
   return `<header class="top"><h1 class="serif">Metas</h1><button class="btn-sm" data-act="novaMeta">${ic('plus', 16)} Meta</button></header>
     ${mural([[1, metasLista], [3, `<div class="bloco"><h3 class="eyebrow sec">Últimos 6 meses</h3><section class="card"><span class="eyebrow">Treinos</span>${monthBars('Treinos', (s) => s.treinos)}
@@ -142,7 +142,7 @@ function formMeta(g = {}) {
 Object.assign(ACT, {
   novaMeta: () => openModal('Nova meta', formMeta()),
   editarMeta: (id) => openModal('Editar meta', formMeta({ id, ...store.doc('goals/' + id) })),
-  apagarMeta: (id) => { if (confirm('Apagar esta meta? O XP das vezes que você bateu sai junto.')) { store.del('goals/' + id); closeModal(); } },
+  apagarMeta: (id) => { if (confirm('Apagar esta meta?')) { store.del('goals/' + id); closeModal(); } },
   sugestaoMeta: (i) => { const [kind, target, period] = SUG_METAS[i]; store.set('goals/' + uid(), { kind, target, period, created: periodOf(period).start }); },
   metaMais: (id) => { const g = store.doc('goals/' + id), key = periodOf(g.period).key, pr = g.progress || {}; store.set('goals/' + id, { ...g, progress: { ...pr, [key]: (pr[key] || 0) + 1 } }); },
   mes: (n) => { const k = shiftMonth(S.month || today().slice(0, 7), Number(n)); if (k <= today().slice(0, 7)) { S.month = k; render(); } },

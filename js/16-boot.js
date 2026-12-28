@@ -1,20 +1,29 @@
 /* ============ casca: login, navegação, transições, modal, eventos, relógio, início ============ */
 const NAV = [['inicio', 'Início', 'home'], ['habitos', 'Hábitos', 'habit'], null, ['treino', 'Treino', 'gym'], ['menu', 'Menu', 'grid']];
-const NAV_DE = { sessao: 'treino', ano: 'menu', saude: 'menu', semana: 'menu', dieta: 'menu', leitura: 'menu', devocional: 'menu', escrita: 'menu', metas: 'menu', conquistas: 'menu', ajustes: 'menu' };
-const SUB = ['leitura', 'devocional', 'escrita', 'saude', 'semana', 'dieta', 'metas', 'conquistas', 'ajustes'];
+const NAV_DE = { sessao: 'treino', ano: 'menu', meuano: 'menu', saude: 'menu', semana: 'menu', dieta: 'menu', leitura: 'menu', devocional: 'menu', escrita: 'menu', metas: 'menu', conquistas: 'menu', ajustes: 'menu' };
+const SUB = ['leitura', 'devocional', 'escrita', 'saude', 'semana', 'dieta', 'metas', 'conquistas', 'ajustes', 'meuano'];
+/* áreas juntadas: Progresso (Semana, Metas, Conquistas) e Corpo (Dieta e água, Saúde), com abas no topo */
+const AREA_GRUPO = { semana: 'progresso', metas: 'progresso', conquistas: 'progresso', dieta: 'corpo', saude: 'corpo' };
+const GRUPO_ABAS = { progresso: [['semana', 'Semana'], ['metas', 'Metas'], ['conquistas', 'Medalhas']], corpo: [['dieta', 'Dieta e água'], ['saude', 'Saúde']] };
+const corpoPg = () => (areaOn('dieta') ? 'dieta' : 'saude');
+function grupoTabs(pg) {
+  const g = AREA_GRUPO[pg], abas = GRUPO_ABAS[g].filter(([k]) => g !== 'corpo' || areaOn(k)); if (abas.length < 2) return '';
+  return `<div class="tabs-seg grupo" role="tablist" aria-label="${g === 'corpo' ? 'Corpo' : 'Progresso'}">${abas.map(([k, n]) => `<button role="tab" class="${k === pg ? 'on' : ''}" aria-selected="${k === pg}" data-page="${k}">${n}</button>`).join('')}</div>`;
+}
 
 /* barra lateral de vidro (computador) */
 const SIDE = [['Hoje', [['inicio', 'Início', 'home'], ['habitos', 'Hábitos', 'habit'], ['treino', 'Treino', 'gym']]],
-  ['Áreas', [['leitura', 'Leitura', 'book'], ['devocional', 'Devocional', 'cross'], ['escrita', 'Escrita', 'pen'], ['dieta', 'Dieta', 'food'], ['saude', 'Saúde', 'pulse']]],
-  ['Progresso', [['semana', 'Semana', 'chart'], ['metas', 'Metas', 'target'], ['conquistas', 'Conquistas', 'trophy']]]];
+  ['Áreas', [['leitura', 'Leitura', 'book'], ['devocional', 'Devocional', 'cross'], ['escrita', 'Escrita', 'pen'], ['corpo', 'Corpo', 'pulse']]],
+  ['Planejar', [['meuano', 'Meu ' + anoPlano(), 'target'], ['progresso', 'Progresso', 'chart']]]];
 function sidebar(ativo) {
   const g = game(), nome = cfg().name || 'Você', v = verseOfDay(), tema = S.theme || 'auto';
   const temaIc = tema === 'dark' ? 'moon' : tema === 'light' ? 'sun' : 'auto', temaNome = tema === 'dark' ? 'Escuro' : tema === 'light' ? 'Claro' : 'Automático';
   return `<aside class="side" aria-label="Navegação"><div class="brand">${LOGO(34)}<span class="lbl">${APP}</span>
       <button class="side-tog" data-act="sideTog" aria-label="${S.sideMini ? 'Fixar a barra lateral aberta' : 'Recolher a barra lateral'}" title="${S.sideMini ? 'Fixar aberta' : 'Recolher'}">${ic('side', 18)}</button></div>
-    <button class="me" data-act="perfil" aria-label="Seu perfil">${avatarHTML(40, `<i>${g.level.n}</i>`)}
-      <span class="grow lbl"><b>${esc(nome.split(' ')[0])}</b><span class="tiny muted">Nível ${g.level.n} · ${g.level.title}</span>${progressBar(g.level.pct, 'gold')}</span></button>
-    ${SIDE.map(([t, items]) => [t, items.filter(([pg]) => !['treino', 'leitura', 'devocional', 'escrita', 'saude', 'dieta'].includes(pg) || areaOn(pg))]).filter(([, it]) => it.length).map(([t, items]) => `<span class="side-t lbl">${t}</span>${items.map(([pg, n, i]) => `<button class="side-i ${ativo === pg ? 'on' : ''}" data-page="${pg}" ${ativo === pg ? 'aria-current="page"' : ''} title="${n}">${ic(i, 18)}<span class="lbl">${n}</span>${pg === 'inicio' && g.streak ? `<em class="lbl">${ic('flame', 12)}${g.streak}</em>` : ''}</button>`).join('')}`).join('')}
+    <button class="me" data-act="perfil" aria-label="Seu perfil">${avatarHTML(40)}
+      <span class="grow lbl"><b>${esc(nome.split(' ')[0])}</b><span class="tiny muted me-l">${ic('flame', 12)} ${plural(g.streak, 'dia', 'dias')} · ${ic('medal', 12)} ${g.conq.reduce((a, c) => a + c.tier, 0)}</span></span></button>
+    ${SIDE.map(([t, items]) => [t, items.filter(([pg]) => (pg === 'corpo' ? areaOn('dieta') || areaOn('saude') : !['treino', 'leitura', 'devocional', 'escrita'].includes(pg) || areaOn(pg)))]).filter(([, it]) => it.length).map(([t, items]) => `<span class="side-t lbl">${t}</span>${items.map(([k, n, i]) => { const pg = k === 'corpo' ? corpoPg() : k === 'progresso' ? 'semana' : k, on = (AREA_GRUPO[ativo] || ativo) === k;
+      return `<button class="side-i ${on ? 'on' : ''}" data-page="${pg}" ${on ? 'aria-current="page"' : ''} title="${n}">${ic(i, 18)}<span class="lbl">${n}</span>${k === 'inicio' && g.streak ? `<em class="lbl">${ic('flame', 12)}${g.streak}</em>` : ''}</button>`; }).join('')}`).join('')}
     <button class="side-i" data-act="buscar" title="Buscar">${ic('search', 18)}<span class="lbl">Buscar</span></button>
     <button class="side-note" data-page="devocional"><span class="eyebrow">Versículo do dia</span><span class="vtxt">“${esc(v[1])}”</span><b>${esc(v[0])}</b></button>
     <div class="side-foot"><button class="side-i ${ativo === 'ajustes' ? 'on' : ''}" data-page="ajustes" title="Ajustes">${ic('gear', 18)}<span class="lbl">Ajustes</span></button>
@@ -37,8 +46,8 @@ function render() {
     ${LOCAL && !S.hideLocal ? '<div class="banner">Modo local (servidor não conectado). <button class="link" data-act="ocultarAviso">Ok</button></div>' : ''}
     <div class="shell ${S.sideMini ? 'mini' : ''}">${sidebar(S.page === 'ano' ? 'devocional' : S.page)}<div class="col">
     <header class="appbar"><div class="brand">${LOGO(28)}<span>${APP}</span></div><div class="app-acts"><button class="icon-btn" data-act="buscar" aria-label="Buscar em tudo">${ic('search', 18)}</button><button class="icon-btn" data-act="temaCiclo" aria-label="Trocar tema claro ou escuro">${ic(S.theme === 'dark' ? 'moon' : S.theme === 'light' ? 'sun' : 'auto', 18)}</button>
-      <button class="lvl-chip" data-act="perfil" aria-label="Seu perfil: nível ${g.level.n}, ${g.streak} dias de sequência">${ic('flame', 14)}<b>${g.streak}</b>${avatarHTML(28)}</button></div></header>
-    <main class="page pg-${S.page} ${novo ? 'enter' : ''}">${S.page === 'ano' ? `<button class="back" data-page="devocional">${ic('chev', 16)} Devocional</button>` : SUB.includes(S.page) ? `<button class="back" data-page="menu">${ic('chev', 16)} Menu</button>` : ''}${view()}</main></div></div>
+      <button class="lvl-chip" data-act="perfil" aria-label="Seu perfil: ${g.streak} dias de sequência">${ic('flame', 14)}<b>${g.streak}</b>${avatarHTML(28)}</button></div></header>
+    <main class="page pg-${S.page} ${novo ? 'enter' : ''}">${S.page === 'ano' ? `<button class="back" data-page="devocional">${ic('chev', 16)} Devocional</button>` : SUB.includes(S.page) ? `<button class="back" data-page="menu">${ic('chev', 16)} Menu</button>` : ''}${AREA_GRUPO[S.page] ? grupoTabs(S.page) : ''}${view()}</main></div></div>
     <nav class="nav" aria-label="Abas">${nav}</nav>`;
   scrollTo(0, y);
   tourTalvez();
@@ -87,11 +96,11 @@ Object.assign(ACT, {
     const lendo = books().find((b) => b.status === 'lendo'), tr = store.doc('session/treino');
     const q = (act, id, icon, t, sub) => `<button class="qbtn" ${act.startsWith('#') ? `data-page="${act.slice(1)}"` : `data-act="${act}"`} ${id ? `data-id="${id}"` : ''}>${ic(icon, 24)}<b>${t}</b><span class="tiny muted">${sub}</span></button>`;
     openModal('Registrar', `<div class="quick-grid">
-      ${tr ? q('#sessao', '', 'gym', 'Continuar treino', 'em andamento') : q('iniciarTreino', '', 'gym', 'Começar treino', `+${XP.treino} XP`)}
+      ${tr ? q('#sessao', '', 'gym', 'Continuar treino', 'em andamento') : q('iniciarTreino', '', 'gym', 'Começar treino', 'cronômetro e séries')}
       ${lendo ? q('iniciarLeitura', lendo.id, 'clock', 'Ler agora', 'cronômetro') : q('novoLivro', '', 'book', 'Novo livro', '')}
       ${lendo ? q('registrarLeitura', lendo.id, 'book', 'Páginas lidas', esc(lendo.title)) : ''}
-      ${q('novoDevocional', '', 'cross', 'Devocional', `+${XP.devocional} XP`)}${q('novaEntrada', 'prompt', 'pen', 'Escrever', 'pergunta do dia')}
-      ${q('#habitos', '', 'habit', 'Hábitos', 'marcar os de hoje')}${q('treinoRapido', '', 'flame', 'Atividade', 'corrida, bike…')}${q('novaMeta', '', 'target', 'Nova meta', `+${XP.meta} XP ao bater`)}</div>`);
+      ${q('novoDevocional', '', 'cross', 'Devocional', 'livre')}${q('novaEntrada', 'prompt', 'pen', 'Escrever', 'pergunta do dia')}
+      ${q('#habitos', '', 'habit', 'Hábitos', 'marcar os de hoje')}${q('treinoRapido', '', 'flame', 'Atividade', 'corrida, bike…')}${q('novaMeta', '', 'target', 'Nova meta', 'semana, mês ou ano')}</div>`);
   },
 });
 

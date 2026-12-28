@@ -13,7 +13,7 @@ function perfilHTML() {
   const c = cfg(), g = game(), ida = idade(c.birth), falta = diasProAniversario();
   return `<form data-form="perfil" class="perfil"><div class="perfil-foto">${avatarHTML(104)}<label class="foto-btn">${ic('camera', 16)} ${foto() ? 'Trocar foto' : 'Pôr foto'}<input type="file" accept="image/*" data-chg="fotoPerfil" hidden></label>
       ${foto() ? '<button type="button" class="link muted-l" data-act="tirarFoto">Remover foto</button>' : ''}</div>
-    <div class="perfil-nivel"><b>Nível ${g.level.n} · ${g.level.title}</b><span class="tiny muted">${fmt(g.xp)} XP · ${g.streak} dias de sequência${ida !== null ? ` · ${ida} anos` : ''}</span></div>
+    <div class="perfil-nivel"><b>${ic('flame', 14)} ${plural(g.streak, 'dia seguido', 'dias seguidos')}</b><span class="tiny muted">${plural(g.conq.reduce((a, c) => a + c.tier, 0), 'medalha', 'medalhas')}${ida !== null ? ` · ${ida} anos` : ''}</span></div>
     <label>Nome<input name="name" value="${esc(c.name)}" autocomplete="name" placeholder="Como quer ser chamado"></label>
     <label>Data de nascimento<input name="birth" type="date" value="${esc(c.birth || '')}" max="${today()}"></label>
     ${falta !== null ? `<p class="tiny muted">${falta === 0 ? 'Hoje é o seu aniversário!' : `Faltam ${falta} ${falta === 1 ? 'dia' : 'dias'} para o seu aniversário.`}</p>` : ''}
@@ -41,36 +41,35 @@ Object.assign(ACT, {
 FORMS.perfil = (v) => { store.merge('config/main', { name: v.name.trim(), birth: v.birth || '', lema: v.lema.trim() }); closeModal(); toast('Perfil salvo'); if (ehAniversario()) confetti(); };
 
 function menuTiles() {
-  const g = game(), b = books().find((x) => x.status === 'lendo'), p = planInfo(), gs = goals(), hit = gs.filter((x) => goalStatus(x).hit).length;
+  const g = game(), b = books().find((x) => x.status === 'lendo'), p = planInfo();
   return [
     ['leitura', 'Leitura', 'book', '#ff9f0a', b ? `${Math.round(((b.page || 0) / b.pages) * 100)}% de ${b.title}` : 'Nenhum livro em andamento'],
     ['devocional', 'Devocional', 'cross', '#5e5ce6', `${devoStreak()} dias · ${p.lidos}/${p.total} capítulos`],
     ['escrita', 'Escrita', 'pen', '#0a84ff', `${journal().length} entradas · ${escritaStreak()} dias`],
-    ['dieta', 'Dieta', 'food', '#a2845e', (() => { if (!store.doc('config/dieta')) return 'Plano de refeições e água'; const a = adesaoDia(today()); return `${a ? Math.round(a.pct * 100) + '% hoje' : 'Hoje sem marcar'} · ${dietaStreak()} dias seguidos`; })()],
-    ['saude', 'Saúde', 'pulse', '#30b0c7', (() => { const p = ultimo('peso'), e = exames()[0]; return [p ? `${fmt(p.v)} kg` : 'Peso e medidas', e ? `exame em ${shortDate(e.date)}` : 'exames de sangue'].join(' · '); })()],
-    ['semana', 'Resumo da semana', 'chart', '#ff5a1f', store.doc('semana/' + addDays(segundaDe(today()), [0, 6].includes(dow(today())) ? 0 : -7))?.c ? 'Revisão feita' : 'Números, destaques e revisão'],
-    ['metas', 'Metas', 'target', '#bf5af2', gs.length ? `${hit} de ${gs.length} batidas agora` : 'Defina sua primeira meta'],
-    ['conquistas', 'Conquistas', 'trophy', '#ff5a1f', `Nível ${g.level.n} · ${g.conq.reduce((a, c) => a + c.tier, 0)} medalhas`],
+    ['corpo', 'Corpo', 'pulse', '#30b0c7', (() => { const a = store.doc('config/dieta') && adesaoDia(today()), p = ultimo('peso'); return [areaOn('dieta') ? `${litros(aguaDia(today()))} de água` : '', a ? `${Math.round(a.pct * 100)}% da dieta` : '', p ? `${fmt(p.v)} kg` : ''].filter(Boolean).join(' · ') || 'Dieta, água e saúde'; })()],
+    ['meuano', 'Meu ' + anoPlano(), 'target', '#bf5af2', planoAnoResumo()],
+    ['progresso', 'Progresso', 'chart', '#ff5a1f', `Semana, metas e ${g.conq.reduce((a, c) => a + c.tier, 0)} medalhas`],
     ['ajustes', 'Ajustes', 'gear', '#8e8e93', 'Perfil, personalizar, lembretes, conta'],
-  ].filter(([pg]) => !['leitura', 'devocional', 'escrita', 'saude', 'dieta'].includes(pg) || areaOn(pg));
+  ].filter(([pg]) => (pg === 'corpo' ? areaOn('dieta') || areaOn('saude') : !['leitura', 'devocional', 'escrita'].includes(pg) || areaOn(pg)));
 }
 VIEWS.menu = () => `<header class="top"><h1 class="serif">Menu</h1></header>
-  <div class="tiles">${menuTiles().map(([pg, nome, icon, cor, sub], i) => `<button class="tile" style="--hc:${cor};--i:${i}" data-page="${pg}"><span class="tile-ic">${ic(icon, 24)}</span><strong class="serif">${nome}</strong><span class="tiny muted">${esc(sub)}</span></button>`).join('')}</div>`;
+  <div class="tiles">${menuTiles().map(([pg, nome, icon, cor, sub], i) => `<button class="tile" style="--hc:${cor};--i:${i}" data-page="${pg === 'corpo' ? corpoPg() : pg === 'progresso' ? 'semana' : pg}"><span class="tile-ic">${ic(icon, 24)}</span><strong class="serif">${nome}</strong><span class="tiny muted">${esc(sub)}</span></button>`).join('')}</div>`;
 
+ACT.ajTog = (k) => { S.ajOpen = S.ajOpen || new Set(); if (S.ajOpen.has(k)) S.ajOpen.delete(k); else S.ajOpen.add(k); render(); };
 VIEWS.ajustes = () => {
   const c = cfg(), r = c.remind, pushOk = !LOCAL && VAPID && 'PushManager' in window;
   const chk = (n, v, t) => `<label class="check"><input type="checkbox" name="${n}" ${v ? 'checked' : ''}> ${t}</label>`;
   return `<header class="top"><h1 class="serif">Ajustes</h1></header>
     <button class="card perfil-row" data-act="perfil">${avatarHTML(56)}<span class="grow"><b class="lg">${esc(c.name || 'Seu perfil')}</b><span class="tiny muted">${c.lema ? esc(c.lema) : 'Foto, nome, aniversário e frase'}</span></span>${ic('chev', 16)}</button>
-    <form class="card" data-form="metasDia"><span class="eyebrow">Você e suas metas do dia a dia</span>
+    <details class="card ajs" ${S.ajOpen?.has('metas') ? 'open' : ''}><summary data-act="ajTog" data-id="metas"><span class="ajs-ic">${ic('target', 17)}</span><span class="grow"><b>Metas do dia a dia</b><span class="tiny muted">Livros, páginas, treinos e a missão do dia</span></span>${ic('chev', 14)}</summary><form data-form="metasDia">
       <div class="grid3"><label>Livros no ano<input name="goalBooks" type="number" min="1" value="${c.goalBooks}"></label>
       <label>Páginas por dia<input name="goalPages" type="number" min="1" value="${c.goalPages}"></label>
       <label>Treinos/semana<input name="goalWorkouts" type="number" min="1" max="14" value="${c.goalWorkouts}"></label></div>
       <label>Descanso entre séries (segundos)<input name="rest" type="number" min="15" max="600" step="15" value="${c.rest}"></label>
       <fieldset><legend>Missão do dia: o que precisa estar feito</legend>${chk('m_habitos', c.missao.habitos, 'Hábitos do dia')}${chk('m_leitura', c.missao.leitura, 'Meta de páginas')}
         ${chk('m_devocional', c.missao.devocional, 'Devocional ou capítulo da Bíblia')}${chk('m_escrita', c.missao.escrita, 'Escrever no diário')}${chk('m_dieta', c.missao.dieta, 'Seguir a dieta (80% das refeições)')}<p class="tiny muted">O treino sempre vale como bônus.</p></fieldset>
-      <div class="form-actions"><button class="btn">Salvar</button></div></form>
-    <form class="card" data-form="lembretes"><span class="eyebrow">Lembretes</span>
+      <div class="form-actions"><button class="btn">Salvar</button></div></form></details>
+    <details class="card ajs" ${S.ajOpen?.has('lembretes') ? 'open' : ''}><summary data-act="ajTog" data-id="lembretes"><span class="ajs-ic">${ic('bell', 17)}</span><span class="grow"><b>Lembretes</b><span class="tiny muted">Notificações de cada área</span></span>${ic('chev', 14)}</summary><form data-form="lembretes">
       ${pushOk ? `<p class="tiny muted">${S.pushOn ? 'Notificações ativas neste aparelho.' : 'Ative as notificações neste aparelho para receber os lembretes.'}</p>
         ${S.pushOn ? '' : `<button type="button" class="btn ghost" data-act="ativarPush">${ic('bell', 16)} Ativar notificações</button>`}`
       : `<p class="tiny muted">${LOCAL ? 'Os lembretes chegam depois de conectar o servidor.' : 'Este navegador não recebe notificações. No iPhone, instale o app na tela de início primeiro.'}</p>`}
@@ -78,22 +77,22 @@ VIEWS.ajustes = () => {
       <label>Treino<input name="treino" type="time" value="${esc(r.treino)}"></label><label>Escrita<input name="escrita" type="time" value="${esc(r.escrita)}"></label></div>
       ${chk('habitos', r.habitos, 'Avisar no horário de cada hábito')}${chk('resumo', r.resumo, 'Resumo às 22h se a missão não foi cumprida')}${chk('semana', r.semana !== false, 'Resumo da semana no domingo às 20h')}${chk('dieta', r.dieta !== false, 'Avisar no horário de cada refeição')}
       <p class="tiny muted">Deixe um horário vazio para não receber aquele lembrete. Só avisa se a tarefa ainda não foi feita.</p>
-      <div class="form-actions"><button class="btn">Salvar lembretes</button></div></form>
-    <form class="card" data-form="personalizar"><span class="eyebrow">Personalizar</span>
+      <div class="form-actions"><button class="btn">Salvar lembretes</button></div></form></details>
+    <details class="card ajs" ${S.ajOpen?.has('personalizar') ? 'open' : ''}><summary data-act="ajTog" data-id="personalizar"><span class="ajs-ic">${ic('sparkle', 17)}</span><span class="grow"><b>Personalizar</b><span class="tiny muted">Cor, tamanho do texto, áreas e blocos do Início</span></span>${ic('chev', 14)}</summary><form data-form="personalizar">
       <fieldset><legend>Cor de destaque</legend><div class="accents">${Object.entries(ACCENTS).map(([k, [nome, a, b]]) => `<label class="accent" style="--a:${a};--b:${b}"><input type="radio" name="accent" value="${k}" ${c.accent === k ? 'checked' : ''}><span></span><small>${nome}</small></label>`).join('')}</div></fieldset>
       <fieldset><legend>Tamanho do texto</legend><div class="seg">${[['normal', 'Normal'], ['grande', 'Grande'], ['maior', 'Maior']].map(([k, n]) => `<label class="seg-op"><input type="radio" name="fonte" value="${k}" ${c.fonte === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
       <fieldset><legend>Áreas que você usa</legend><p class="tiny muted">Áreas desligadas somem do menu, da barra e da missão. Os registros continuam guardados.</p>
         <div class="toggles">${[['leitura', 'Leitura', 'book'], ['treino', 'Treino', 'gym'], ['devocional', 'Devocional', 'cross'], ['escrita', 'Escrita', 'pen'], ['dieta', 'Dieta', 'food'], ['saude', 'Saúde', 'pulse']].map(([k, n, i]) => `<label class="tgl">${ic(i, 18)}<span>${n}</span><input type="checkbox" name="a_${k}" ${c.areas[k] ? 'checked' : ''}><i></i></label>`).join('')}</div></fieldset>
-      <fieldset><legend>Cartões do Início</legend><div class="toggles">${[['kpis', 'Números da semana'], ['seq', 'Sequência e nível'], ['missao', 'Missão do dia'], ['dieta', 'Refeições de hoje'], ['agua', 'Água de hoje'], ['lendo', 'Livro que estou lendo'], ['metas', 'Metas'], ['verso', 'Versículo do dia']].map(([k, n]) => `<label class="tgl"><span>${n}</span><input type="checkbox" name="i_${k}" ${c.inicio[k] ? 'checked' : ''}><i></i></label>`).join('')}</div></fieldset>
-      <div class="form-actions"><button class="btn">Salvar</button></div></form>
-    <section class="card"><span class="eyebrow">Aparência</span><div class="seg" role="group" aria-label="Tema">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([k, n]) => `<button class="${(S.theme || 'auto') === k ? 'on' : ''}" data-act="tema" data-id="${k}" aria-pressed="${(S.theme || 'auto') === k}">${n}</button>`).join('')}</div></section>
-    <section class="card"><span class="eyebrow">Recomeçar</span><p class="tiny muted">Apague só alguns dias ou recomece uma área do zero. Seu perfil e seus ajustes continuam. Baixe um backup antes, se quiser guardar.</p>
+      <fieldset><legend>Cartões do Início</legend><div class="toggles">${[['habitos', 'Hábitos'], ['top3', 'Top 3 de hoje'], ['agua', 'Água'], ['leitura', 'Leitura'], ['dieta', 'Refeições'], ['devocional', 'Devocional e versículo'], ['treino', 'Treino'], ['checkin', 'Humor e energia'], ['linha', 'Uma linha por dia']].map(([k, n]) => `<label class="tgl"><span>${n}</span><input type="checkbox" name="i_${k}" ${c.inicio[k] ? 'checked' : ''}><i></i></label>`).join('')}</div></fieldset>
+      <div class="form-actions"><button class="btn">Salvar</button></div></form></details>
+    <details class="card ajs" ${S.ajOpen?.has('aparencia') ? 'open' : ''}><summary data-act="ajTog" data-id="aparencia"><span class="ajs-ic">${ic('auto', 17)}</span><span class="grow"><b>Aparência</b><span class="tiny muted">Automático, claro ou escuro</span></span>${ic('chev', 14)}</summary><div><div class="seg" role="group" aria-label="Tema">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([k, n]) => `<button class="${(S.theme || 'auto') === k ? 'on' : ''}" data-act="tema" data-id="${k}" aria-pressed="${(S.theme || 'auto') === k}">${n}</button>`).join('')}</div></div></details>
+    <details class="card ajs" ${S.ajOpen?.has('recomecar') ? 'open' : ''}><summary data-act="ajTog" data-id="recomecar"><span class="ajs-ic">${ic('trash', 17)}</span><span class="grow"><b>Apagar e recomeçar</b><span class="tiny muted">Alguns dias, uma área ou tudo</span></span>${ic('chev', 14)}</summary><div><p class="tiny muted">Apague só alguns dias ou recomece uma área do zero. Seu perfil e seus ajustes continuam. Baixe um backup antes, se quiser guardar.</p>
       <button class="pr-row ap-entrada" data-act="apagarDias"><span class="ap-ic big">${ic('habit', 18)}</span><span class="grow"><b>Apagar alguns dias</b><span class="tiny muted">Escolha um dia ou um período e as áreas. Só aquilo some.</span></span>${ic('chev', 14)}</button>
       <span class="eyebrow ap-sub">Ou recomeçar uma área inteira</span><div class="reset-grid">${Object.entries(RESET).map(([k, [nome, icon]]) => `<button class="qbtn row" data-act="resetar" data-id="${k}">${ic(icon, 18)}<b>${nome}</b><span class="tiny muted">${contarArea(k)}</span></button>`).join('')}</div>
-      <button class="btn ghost danger wide" data-act="resetar" data-id="tudo">${ic('trash', 16)} Apagar tudo e recomeçar</button></section>
-    <section class="card"><span class="eyebrow">Conta</span>
+      <button class="btn ghost danger wide" data-act="resetar" data-id="tudo">${ic('trash', 16)} Apagar tudo e recomeçar</button></div></details>
+    <details class="card ajs" ${S.ajOpen?.has('conta') ? 'open' : ''}><summary data-act="ajTog" data-id="conta"><span class="ajs-ic">${ic('lock', 17)}</span><span class="grow"><b>Conta</b><span class="tiny muted">Senha, backup, tour e sair</span></span>${ic('chev', 14)}</summary><div>
       <p class="muted">${LOCAL ? 'Modo local: os dados ficam só neste aparelho.' : `Conectado como <b>${esc(S.user?.email)}</b>`}${store.outbox.length ? ` · ${store.outbox.length} alteração(ões) aguardando internet` : ''}</p>
-      <div class="form-actions start"><button class="btn ghost" data-act="verTour">Ver o tour de novo</button><button class="btn ghost" data-act="exportar">Baixar backup</button><label class="btn ghost">Restaurar backup<input type="file" accept="application/json,.json" data-chg="restaurar" hidden></label>${LOCAL ? '' : `<button class="btn ghost" data-act="trocarSenha">${ic('lock', 16)} Trocar senha</button><button class="btn ghost danger" data-act="sair">${ic('out', 16)} Sair</button>`}</div></section>`;
+      <div class="form-actions start"><button class="btn ghost" data-act="verTour">Ver o tour de novo</button><button class="btn ghost" data-act="exportar">Baixar backup</button><label class="btn ghost">Restaurar backup<input type="file" accept="application/json,.json" data-chg="restaurar" hidden></label>${LOCAL ? '' : `<button class="btn ghost" data-act="trocarSenha">${ic('lock', 16)} Trocar senha</button><button class="btn ghost danger" data-act="sair">${ic('out', 16)} Sair</button>`}</div></div></details>`;
 };
 
 const ACCENTS = { brasa: ['Brasa', '#ffa21f', '#ff5a1f'], oceano: ['Oceano', '#5ac8fa', '#0a84ff'], floresta: ['Floresta', '#a8e063', '#30b158'],
@@ -101,7 +100,7 @@ const ACCENTS = { brasa: ['Brasa', '#ffa21f', '#ff5a1f'], oceano: ['Oceano', '#5
 FORMS.personalizar = (v) => {
   store.merge('config/main', { accent: v.accent || 'brasa', fonte: v.fonte || 'normal',
     areas: Object.fromEntries(['leitura', 'treino', 'devocional', 'escrita', 'saude', 'dieta'].map((k) => [k, !!v['a_' + k]])),
-    inicio: Object.fromEntries(['kpis', 'seq', 'missao', 'dieta', 'agua', 'lendo', 'metas', 'verso'].map((k) => [k, !!v['i_' + k]])) });
+    inicio: Object.fromEntries(['habitos', 'top3', 'agua', 'leitura', 'dieta', 'devocional', 'treino', 'checkin', 'linha'].map((k) => [k, !!v['i_' + k]])) });
   toast('Do seu jeito. Salvo!');
 };
 
@@ -111,8 +110,8 @@ const RESET = {
   habitos: ['Hábitos', 'habit', ['habits', 'habitlog']],
   treino: ['Treino', 'gym', ['workouts', 'routines', 'exercises', 'session/treino']],
   devocional: ['Devocional', 'cross', ['devos', 'bible/main', 'prayers', 'plano/ano', 'anolog', 'anodom', 'session/ano']],
-  escrita: ['Escrita', 'pen', ['journal']],
-  metas: ['Metas e revisões', 'target', ['goals', 'semana']],
+  escrita: ['Escrita', 'pen', ['journal', 'dia']],
+  metas: ['Metas, revisões e planos do ano', 'target', ['goals', 'semana', 'planos']],
   saude: ['Saúde', 'pulse', ['medidas', 'exames']],
   dieta: ['Dieta', 'food', ['dietalog', 'config/dieta']],
 };

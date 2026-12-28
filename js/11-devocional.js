@@ -12,7 +12,7 @@ const SOAP = [['passage', 'Escritura', 'Qual passagem você leu?'], ['obs', 'Obs
 function devoHoje() {
   const d = devos().find((x) => x.date === today());
   if (!d) return `<button class="card cta" data-act="novoDevocional">${ic('pen', 22)}<div class="grow"><strong class="serif lg">${store.doc('bible/main')?.plan === 'ano' && anoCfg() ? 'Devocional livre' : 'Fazer o devocional de hoje'}</strong>
-    <span class="tiny muted">Escritura, observação, aplicação e oração · +${XP.devocional} XP</span></div>${ic('chev', 18)}</button>`;
+    <span class="tiny muted">Escritura, observação, aplicação e oração</span></div>${ic('chev', 18)}</button>`;
   return `<section class="card devo-done"><div class="row-between"><span class="eyebrow green-t">${ic('check', 14)} Devocional de hoje</span><button class="icon-btn" data-act="editarDevocional" data-id="${d.id}" aria-label="Editar devocional de hoje">${ic('edit', 16)}</button></div>
     <strong class="serif lg">${esc(d.passage)}</strong>${d.app ? `<p class="devo-txt">${esc(d.app)}</p>` : ''}</section>`;
 }
@@ -43,14 +43,17 @@ function anoCTA() {
     <div class="row-gap">${tem ? `<button class="btn" data-act="usarAno">${ic('play', 14)} Voltar ao plano anual</button>` : `<button class="btn" data-act="escolherAno">${ic('play', 14)} Começar o plano</button>`}<button class="btn ghost" data-act="trocarPlano">Outros planos</button></div></section>`;
 }
 
-const DEV_TABS = [['hoje', 'Hoje'], ['calendario', 'Calendário'], ['progresso', 'Progresso'], ['livros', 'Livros'], ['diario', 'Diário'], ['oracao', 'Oração']];
+const DEV_TABS = [['hoje', 'Hoje'], ['plano', 'Plano'], ['oracao', 'Oração e diário']];
+/* as abas antigas (calendário, progresso, livros, diário) agora moram dentro de Plano e de Oração e diário */
+const DEV_ABA = { calendario: 'plano', progresso: 'plano', livros: 'plano', diario: 'oracao' };
 VIEWS.devocional = () => {
-  const tab = S.devTab || 'hoje', n = devoStreak(), ano = store.doc('bible/main')?.plan === 'ano' && anoCfg();
+  const tab = DEV_ABA[S.devTab] || S.devTab || 'hoje', n = devoStreak(), ano = store.doc('bible/main')?.plan === 'ano' && anoCfg();
   const abas = `<div class="tabs-seg" role="tablist">${DEV_TABS.map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-act="devTab" data-id="${k}">${t}</button>`).join('')}</div>`;
   let corpo;
-  if (tab === 'hoje') { const v = verseOfDay(); corpo = `<section class="card verse big-verse"><span class="eyebrow">Versículo do dia</span><blockquote class="serif">“${esc(v[1])}”</blockquote><span class="ref">${esc(v[0])}</span></section>
-    ${ano ? anoCard() : anoCTA()}${devoHoje()}${ano ? '' : planoCard()}`; }
-  else corpo = (DEV_VIEWS[tab] || DEV_VIEWS.oracao)();
+  if (tab === 'hoje') { const v = verseOfDay(); corpo = `${ano ? anoCard() : anoCTA()}${devoHoje()}${ano ? '' : planoCard()}
+    <section class="card verse big-verse"><span class="eyebrow">Versículo do dia</span><blockquote class="serif">“${esc(v[1])}”</blockquote><span class="ref">${esc(v[0])}</span></section>`; }
+  else if (tab === 'plano') corpo = DEV_VIEWS.calendario() + DEV_VIEWS.progresso() + DEV_VIEWS.livros();
+  else corpo = DEV_VIEWS.oracao() + DEV_VIEWS.diario();
   return `<header class="top"><h1 class="serif">Devocional</h1><span class="tag gold">${ic('flame', 13)} ${n} ${n === 1 ? 'dia' : 'dias'}</span></header>${abas}<div class="dev-body">${corpo}</div>`;
 };
 ACT.devTab = (k) => { S.devTab = k; S.lastPage = ''; render(); };
@@ -75,7 +78,7 @@ Object.assign(ACT, {
   novoDevocional: () => openModal('Devocional de hoje', formDevo()),
   editarDevocional: (id) => openModal('Devocional', formDevo({ id, ...store.doc('devos/' + id) })),
   apagarDevocional: (id) => { if (confirm('Apagar este devocional?')) { store.del('devos/' + id); closeModal(); } },
-  lerCapitulo: (k) => { const b = store.doc('bible/main') || {}; store.set('bible/main', { ...b, read: { ...(b.read || {}), [k]: today() } }); floatXP(`+${XP.capitulo} XP`); checkFullDay(); },
+  lerCapitulo: (k) => { const b = store.doc('bible/main') || {}; store.set('bible/main', { ...b, read: { ...(b.read || {}), [k]: today() } }); floatXP(); checkFullDay(); },
   marcarCap: (k, el) => {
     const b = store.doc('bible/main') || {}, read = { ...(b.read || {}) };
     if (read[k]) delete read[k]; else { read[k] = today(); haptic(8); }
@@ -87,7 +90,7 @@ Object.assign(ACT, {
     return `<button class="qbtn row" data-act="escolherPlano" data-id="${id}"><b>${nome}</b><span class="tiny muted">${l}/${caps.length} capítulos</span></button>`; }).join('')}</div>`),
   escolherPlano: (id) => { store.merge('bible/main', { plan: id }); closeModal(); },
   usarAno: () => { store.merge('bible/main', { plan: 'ano' }); closeModal(); },
-  oracaoRespondida: (id) => { const x = store.doc('prayers/' + id); store.set('prayers/' + id, { ...x, answered: today() }); confetti(60); toast(`Oração respondida · +${XP.oracao} XP`); },
+  oracaoRespondida: (id) => { const x = store.doc('prayers/' + id); store.set('prayers/' + id, { ...x, answered: today() }); confetti(60); toast(`Oração respondida`); },
   apagarOracao: (id) => { if (confirm('Apagar este pedido?')) store.del('prayers/' + id); },
 });
 
@@ -95,7 +98,7 @@ Object.assign(FORMS, {
   devocional: (v, f) => {
     const id = f.dataset.id || uid(), novo = !f.dataset.id, old = store.doc('devos/' + id) || { date: today() };
     store.set('devos/' + id, { ...old, passage: v.passage.trim(), obs: v.obs.trim(), app: v.app.trim(), prayer: v.prayer.trim() });
-    closeModal(); if (novo) { floatXP(`+${XP.devocional} XP`); toast(`Devocional feito · +${XP.devocional} XP`); } checkFullDay();
+    closeModal(); if (novo) { floatXP(); toast(`Devocional feito`); } checkFullDay();
   },
   oracao: (v) => { if (!v.text.trim()) return; store.set('prayers/' + uid(), { text: v.text.trim(), date: today() }); },
 });

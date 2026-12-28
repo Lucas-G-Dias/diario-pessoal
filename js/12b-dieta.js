@@ -91,7 +91,7 @@ Object.assign(ACT, {
   dietaMarcar: (k) => {
     const [id, s] = k.split(':'), t = today(), L = dietaLog(t), novo = L.r[id] === s ? undefined : s, r = { ...L.r }; if (novo) r[id] = novo; else delete r[id];
     if (!store.doc('config/dieta')) store.set('config/dieta', { ...dietaCfg(), desde: t }, true);
-    store.set('dietalog/' + t, { ...L, r }); if (novo === 'ok') floatXP(`+${XP.refeicao} XP`); else if (novo) haptic(10);
+    store.set('dietalog/' + t, { ...L, r }); if (novo === 'ok') floatXP(); else if (novo) haptic(10);
     if (novo && refsDoDia(t).every((x) => r[x.id])) { const a = adesaoDia(t); if (a.pct >= 0.8) { confetti(60); toast(`Dia na dieta! ${Math.round(a.pct * 100)}% de adesão`); } }
     if ($('#modal').open && S.refAberta === id) ACT.refAbrir(id);
     checkFullDay();

@@ -1,10 +1,11 @@
-/* ============ efeitos: XP flutuante, confete, vibração, som, medalhas, anéis ============ */
+/* ============ efeitos: confete, vibração, som, medalhas, anéis ============ */
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const haptic = (p = 12) => { try { navigator.vibrate && navigator.vibrate(p); } catch { /* sem suporte */ } };
 
-/* "+10 XP" subindo de onde a pessoa tocou */
-function floatXP(txt) {
-  haptic();
+/* resposta ao toque ao registrar algo (o XP saiu da tela; fica só a vibração) */
+function floatXP() {
+  haptic(); return;
+  // eslint-disable-next-line no-unreachable
   if (calmo() || !S.tap) return;
   const el = document.createElement('div');
   el.className = 'xp-float'; el.textContent = txt;

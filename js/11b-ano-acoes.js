@@ -67,14 +67,14 @@ Object.assign(ACT, {
     store.set('anolog/' + i, { ...L, p: true, c: today(), min }, true);
     marcarCaps(capsDoDia(i, d), today());
     store.set('devos/ano-' + i, { date: today(), passage: anoRefs(i), obs: L.observo || L.entendo || '', app: L.aplico || L.mensagem || '', prayer: '', plano: i });
-    confetti(); toast(`Dia ${i + 1} concluído · +${XP.devocional} XP`); checkFullDay();
+    confetti(); toast(`Dia ${i + 1} concluído`); checkFullDay();
   },
   anoConcluirDom: (d) => {
     const D = store.doc('anodom/' + d) || {}, min = tempoSessao('d' + d, 40);
     store.set('anodom/' + d, { ...D, c: today(), min }, true);
     if ((anoCfg().pv || {})[d]) marcarCaps(pvOf(d).map((n) => `Pv:${n}`), today());
     store.set('devos/dom-' + d, { date: today(), passage: 'Revisão da semana', obs: D.culto || '', app: D.aprendi || '', prayer: '', plano: 'dom' });
-    confetti(); toast(`Domingo concluído · +${XP.devocional} XP`); checkFullDay();
+    confetti(); toast(`Domingo concluído`); checkFullDay();
   },
   anoReorganizar: () => {
     const p = anoPending(); if (!p.length) return;

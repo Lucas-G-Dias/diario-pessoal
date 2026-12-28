@@ -1,7 +1,7 @@
 # Ritmo: mapa do projeto
 
-**Ritmo** (antes "Diário Pessoal"): PWA pessoal com hábitos, treino (musculação), leitura, devocional, escrita, dieta, saúde, metas e conquistas, tudo gamificado (XP, nível,
-sequência com escudos, 64 medalhas em 4 níveis) e com lembretes por push. HTML + JS puro, sem build. Publicado pelo GitHub Pages.
+**Ritmo** (antes "Diário Pessoal"): PWA pessoal com hábitos, treino (musculação), leitura, devocional, escrita, dieta, saúde, metas e conquistas, tudo gamificado (sequência com escudos e
+72 medalhas em 4 níveis; o XP é calculado por dentro mas não aparece na tela) e com lembretes por push. HTML + JS puro, sem build. Publicado pelo GitHub Pages.
 Dados no Supabase (projeto `kvywtrdukwevesgbjghd`, São Paulo; login por e-mail e senha, tabela `docs` por usuário).
 Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em português do Brasil.
 
@@ -13,8 +13,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `js/03-jogo.js` | XP por área, nível, sequência com escudos, missão do dia, conquistas (`CONQ`), `celebrate()` |
 | `js/04-efeitos.js` | XP flutuante, confete, vibração, bipe, anel `ring()`, medalha `medalSVG()`, `progressBar()` |
 | `js/04a-grafico.js` | `lineChart()` gráfico de linha interativo (toque/mouse mostra o ponto), usado em Saúde e exercícios |
-| `js/05a-proximos.js` | Início: "Próximos passos" (o que fazer agora, com um toque) e atalhos das áreas |
-| `js/05-inicio.js` | Início: refeições de hoje (`dietaHoje()`, liga/desliga em `inicio.dieta`), selo da sequência, anéis da missão, hábitos do dia, leitura, metas, versículo |
+| `js/05-inicio.js` | Início em mosaico (`.bento` de blocos `.card.bloco`, cabeçalho `tileHead()`): o dia (anel da missão + sequência), hábitos, Top 3, água (copo), leitura (−/+), refeições, devocional com versículo, treino, humor e energia, uma linha por dia (`dia/<data>`); liga/desliga em `config/main.inicio` |
 | `js/06-habitos.js` | hábitos simples e com contagem, força do hábito, % hoje/7 dias/mês, pausar/retomar |
 | `js/07-treino.js` | biblioteca `EXS`, 1RM (Epley), histórico por exercício, séries por músculo, recordes, aba Treino |
 | `js/07a-animacoes.js` | boneco animado (SVG) por padrão de movimento (`MOV`, `EX_MOV`) e dicas de execução |
@@ -33,6 +32,8 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `js/12d-agua.js` | Água: ml do dia em `dietalog/<dia>` (`ml`, `goles` com hora; antigo `agua` em copos de 250 ml), meta e botões rápidos em `config/dieta` (`aguaMl`, `aguaRapido`), `aguaCard()` no Início e na Dieta, desfazer, quantidade personalizada (aceita vírgula) |
 | `js/12-escrita.js` | diário: humor, gratidão, pergunta do dia, contagem de palavras |
 | `js/13-metas.js` | metas (repetem por semana/mês/ano), `statsOf(período)`, relatório mês a mês, barras de 6 meses |
+| `js/13b-meu-ano.js` | Meu <ano> (`VIEWS.meuano`, `anoPlano()`: de novembro em diante planeja o ano seguinte): palavra do ano, áreas em bolhas (`mapaFoco`), metas do ano automáticas/número/etapas (`progressoMeta`, `FONTES`, `SUG_ANO`), 12 meses, revisão por trimestre (`planos/<ano>`) |
+| `js/13c-meu-ano-acoes.js` | Meu ano: formulários e ações de áreas, metas, etapas, palavra e revisões; `numBR()` lê "78,5" e "10.000" |
 | `js/13a-semana.js` | Resumo da semana: comparação, destaques, revisão (`semana/<segunda>`) e foco da semana |
 | `js/14-conquistas.js` | nível, medalhas, XP por área, recordes, mapa de atividade |
 | `js/15-menu.js` | Menu (todas as áreas), Perfil (foto, nome, aniversário, frase; `avatarHTML()`) e Ajustes |
@@ -41,14 +42,14 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `js/15c-conta.js` | conta: erros do login em português sem revelar se o e-mail existe (`erroAuth()`), tela de senha nova ao abrir o link de redefinir (`S.recuperar`, evento `PASSWORD_RECOVERY`), "Trocar senha" em Ajustes com opção de sair dos outros aparelhos |
 | `js/15d-apagar.js` | apagar com escolha: "Apagar alguns dias" em Ajustes (período + áreas, prévia do que some, `registrosEntre()`), tocar num dia da grade do hábito marca/desmarca (`habDia`), "Limpar histórico" de um hábito |
 | `js/16-boot.js` | `render()` com transição, navegação, folha de baixo, eventos, relógio de 1 s, início (sempre o último) |
-| `css/base.css` · `telas.css` · `areas.css` · `motion.css` · `extras.css` · `mobile.css` | tokens, personalização e formulários · casca/Início/Hábitos/Metas · demais áreas · animações · celular e tablet (< 1024 px) |
+| `css/base.css` · `telas.css` · `areas.css` · `motion.css` · `extras.css` · `mobile.css` · `painel.css` | tokens, personalização e formulários · casca/Hábitos/Metas · demais áreas · animações · celular e tablet (< 1024 px) · mosaico do Início, Meu ano, Ajustes em seções e fonte mono |
 | `icons/` · `docs/marca.html` | logo (`logo.svg`, PNGs do ícone) e guia da identidade visual |
 | `sw.js` | offline e notificações |
 | `supabase/schema.sql` | tabelas e RLS |
 | `supabase/functions/lembretes` | lembretes push (pg_cron a cada 15 min); `plano.ts` tem a cópia compacta do plano anual para dizer a leitura do dia; resumo da semana no domingo 20h |
 
 ## Identidade
-- Estilo Apple: fundo neutro, cartões de vidro (`.card` com `backdrop-filter`), cantos de 22px, Inter para tudo e Newsreader itálico só para versículos, citações e escrita.
+- Estilo Apple + painel em mosaico: fundo neutro, cartões de vidro (`.card` com `backdrop-filter`), cantos de 22px, Inter para o texto, JetBrains Mono (`--mono`) para rótulos (`.eyebrow`, `.bl-l`) e Newsreader itálico só para versículos, citações e escrita. Bloco feito (`.feito`) ganha brilho brasa.
 - Marca: gradiente brasa (`--grad`). Cada área tem uma cor fixa em `AREAS` (03-jogo.js) e nos tokens; não invente cores novas.
 - Celular e tablet (< 1024 px, `mobile.css`): cartões sólidos e barra de abas fixa com o + quadrado, no estilo do Diário do Bebê. Computador (≥1024px): barra lateral de vidro (`sidebar()` em 16-boot.js) e páginas em grade de 2 colunas (`.pg-<página>`).
 - Tema: automático, claro ou escuro (`data-theme` no `<html>`), em Ajustes ou no botão de tema (barra lateral e topo).
@@ -62,10 +63,13 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 - **Sempre responsivo**: toda tela precisa funcionar de 360 px (celular pequeno) a 1440 px (monitor), passando por tablet. Use `minmax(0, 1fr)` em grades, nada de largura fixa que vaze, e rode `node tests/responsivo.cjs` (com `python3 -m http.server 8765` aberto) antes de publicar: ele tem de dizer "nenhum vazamento".
 - Cartões de alturas diferentes lado a lado no computador: use `mural([[1, htmlA], [3, htmlC]], [[2, htmlB], [4, htmlD]])` (01-base.js), duas colunas independentes sem buraco; o número é a ordem no celular. Devocional e Saúde usam colunas CSS em `.dev-body`.
 - Respiro: no computador as páginas são grade com `gap: 20px` (não use margem nos cartões); formulários com `label` 16px e `.form-actions` 20px.
+- Navegação: Progresso = Semana · Metas · Medalhas e Corpo = Dieta e água · Saúde (abas no topo, `AREA_GRUPO`/`GRUPO_ABAS` em 16-boot.js); Devocional com 3 abas (Hoje, Plano, Oração e diário); Ajustes em seções `details.ajs` (`S.ajOpen`).
+- Sem XP na tela: não mostre "+N XP" nem nível; `floatXP()` só vibra. O que aparece é sequência e medalhas.
+- Nome novo no escopo global: antes de criar `const`/`function`, confira que o nome não existe em outro arquivo (todos dividem o mesmo escopo; repetir quebra o app inteiro).
 - Personalização, perfil e recomeçar valem igual no celular e no computador (mesmos dados, mesmo `config/main`).
 - Caminhos: `config/main`, `config/seen`, `books/`, `quotes/`, `reading/<data>`, `habits/`, `habitlog/<data>`, `workouts/`, `routines/`,
   `exercises/`, `session/treino`, `session/leitura`, `goals/`, `devos/`, `bible/main`, `prayers/`, `journal/`, `covers/`, `config/foto`,
-  `plano/ano`, `anolog/<dia>`, `anodom/<data>`, `session/ano`, `config/exprefs`, `medidas/`, `exames/`, `semana/<segunda>`, `config/dieta`, `dietalog/<dia>`.
+  `plano/ano`, `anolog/<dia>`, `anodom/<data>`, `session/ano`, `config/exprefs`, `medidas/`, `exames/`, `semana/<segunda>`, `config/dieta`, `dietalog/<dia>`, `dia/<data>`, `planos/<ano>`.
 - Número digitado pela pessoa (litros, quilos): campo `type="text" inputmode="decimal"` e troca de vírgula por ponto, porque no Brasil se digita "0,4".
 - Dieta: refeição nova guarda `desde` (só conta a partir do dia em que entrou); apagar guarda `ate` (some do plano, histórico continua); dia na dieta = adesão de 80% ou mais.
 - Plano anual "na ordem" (padrão; `plano/ano.ordem === false` mantém as datas): a primeira leitura não feita que ficou para trás vira a de hoje (`anoAncoras()` calcula âncoras virtuais, nada é gravado); `lembretes/index.ts` faz a mesma conta.

@@ -98,7 +98,7 @@ Object.assign(ACT, {
     const dia = S.page === 'habitos' ? habDia() : today(), h = { id, ...store.doc('habits/' + id) }, p = 'habitlog/' + dia, cur = store.doc(p) || { ids: {} }, t = h.target || 1;
     const v = hVal(h, cur.ids), nv = t > 1 ? (v >= t ? 0 : v + 1) : (v ? 0 : 1), done = nv >= t;
     store.set(p, { ...cur, ids: { ...cur.ids, [id]: t > 1 ? nv : !!nv } });
-    if (done) { floatXP(`+${XP.habito} XP`); checkFullDay(); } else if (nv) haptic(8);
+    if (done) { floatXP(); checkFullDay(); } else if (nv) haptic(8);
     if (dia !== today() && done) toast(`${h.name}: marcado em ${diaNome(dia)}`);
   },
   habOntem: () => { S.habDia = addDays(today(), -1); S.page = 'habitos'; S.lastPage = ''; render(); },

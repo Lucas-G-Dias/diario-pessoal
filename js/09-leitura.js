@@ -143,10 +143,10 @@ Object.assign(FORMS, {
     const fim = page >= b.pages;
     store.set('books/' + id, { ...b, page, updated: Date.now(), ...(fim ? { status: 'lido', finished: today() } : {}) });
     closeModal();
-    if (fim) { confetti(); toast(`Livro terminado! +${XP.livro} XP`); } else if (diff > 0) floatXP(`+${diff * XP.pagina} XP`);
+    if (fim) { confetti(); toast('Livro terminado! Parabéns.'); } else if (diff > 0) floatXP();
     checkFullDay();
   },
-  citacao: (v, f) => { store.set('quotes/' + uid(), { bookId: f.dataset.id, text: v.text.trim(), page: Number(v.page) || 0, date: today() }); closeModal(); toast(`Citação guardada · +${XP.citacao} XP`); },
+  citacao: (v, f) => { store.set('quotes/' + uid(), { bookId: f.dataset.id, text: v.text.trim(), page: Number(v.page) || 0, date: today() }); closeModal(); toast(`Citação guardada`); },
 });
 
 CHG.capaLivro = async (el) => {

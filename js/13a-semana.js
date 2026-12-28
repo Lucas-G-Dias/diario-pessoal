@@ -1,5 +1,5 @@
 /* ============ Resumo da semana: números, destaques, comparação e revisão (o que funcionou, o que ajustar, foco) ============
-   semana/<segunda> { funcionou, ajustar, foco, c }   — fazer a revisão vale XP.revisao */
+   semana/<segunda> { funcionou, ajustar, foco, c }   — a revisão conta nas medalhas */
 const segundaDe = (iso) => addDays(iso, -((dow(iso) + 6) % 7));
 const semanaP = (seg) => ({ key: seg, start: seg, end: addDays(seg, 6) });
 
@@ -36,7 +36,7 @@ VIEWS.semana = () => {
     <section class="card"><span class="eyebrow">Comparado à semana anterior</span><div class="stats three" style="margin-top:12px">${cel(pct(s), 'dos hábitos', pct(a), '%')}${areaOn('treino') ? cel(s.treinos, 'treinos', a.treinos) : ''}
       ${areaOn('leitura') ? cel(s.pages, 'páginas', a.pages) : ''}${areaOn('devocional') ? cel(s.devos, 'devocionais', a.devos) : ''}${areaOn('escrita') ? cel(s.entradas, 'entradas no diário', a.entradas) : ''}${areaOn('dieta') && store.doc('config/dieta') ? cel(s.dieta == null ? null : Math.round(s.dieta * 100), 'de adesão à dieta', a.dieta == null ? null : Math.round(a.dieta * 100), '%') : ''}${cel(s.full, 'dias perfeitos', a.full)}</div></section>
     ${dest.length ? `<section class="card"><span class="eyebrow">Destaques</span>${dest.map(([i, t]) => `<div class="pr-row static">${ic(i, 18)}<span class="grow">${t}</span></div>`).join('')}</section>` : ''}
-    <form class="card" data-form="revisao" data-id="${seg}"><span class="eyebrow">Revisão da semana${R.c ? ' · feita' : ` · +${XP.revisao} XP`}</span>
+    <form class="card" data-form="revisao" data-id="${seg}"><span class="eyebrow">Revisão da semana${R.c ? ' · feita' : ``}</span>
       <label>O que funcionou?<textarea name="funcionou" rows="2" placeholder="Ex.: treinar de manhã cedo">${esc(R.funcionou || '')}</textarea></label>
       <label>O que ajustar?<textarea name="ajustar" rows="2" placeholder="Ex.: dormir mais cedo na quarta">${esc(R.ajustar || '')}</textarea></label>
       <label>Foco da próxima semana<input name="foco" value="${esc(R.foco || '')}" placeholder="Uma coisa só"></label>
@@ -48,5 +48,5 @@ ACT.semanaNav = (n) => { S.semanaOff = Math.min(0, (S.semanaOff || 0) + Number(n
 FORMS.revisao = (v, f) => {
   const k = 'semana/' + f.dataset.id, R = store.doc(k) || {}, novo = !R.c;
   store.set(k, { ...R, funcionou: v.funcionou.trim(), ajustar: v.ajustar.trim(), foco: v.foco.trim(), c: R.c || today() });
-  if (novo) { confetti(80); toast(`Revisão feita · +${XP.revisao} XP`); } else toast('Revisão salva');
+  if (novo) { confetti(80); toast(`Revisão feita`); } else toast('Revisão salva');
 };

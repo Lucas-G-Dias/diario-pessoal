@@ -120,7 +120,7 @@ function game() {
 /* grava a bandeira de "dia completo" uma vez por dia (vale XP extra) */
 function checkFullDay() {
   const m = mission(), p = 'habitlog/' + today(), cur = store.doc(p) || { ids: {} };
-  if (m.complete && !cur.full) { store.set(p, { ...cur, full: true }); confetti(); toast('Missão do dia cumprida! +' + XP.diaCompleto + ' XP'); }
+  if (m.complete && !cur.full) { store.set(p, { ...cur, full: true }); confetti(); toast('Dia cumprido! Bom trabalho.'); }
 }
 
 /* comemora depois de cada registro: conquista desbloqueada, novo nível ou meta batida */
@@ -137,6 +137,5 @@ function celebrate() {
     unlockModal(c, Number(ti), novas.length); return;
   }
   if (!prev) return;
-  if (g.level.n > prev.n) { confetti(); toast(`Nível ${g.level.n}! Agora você é ${g.level.title}`); }
-  else if (g.metas > prev.metas) { confetti(); toast(`Meta batida! +${XP.meta} XP`); }
+  if (g.metas > prev.metas) { confetti(); toast('Meta batida!'); }
 }

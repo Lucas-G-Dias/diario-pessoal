@@ -2,7 +2,7 @@
    plano/ano  { start, ancoras: [{ idx, data }], curto, pv: { <data>: true } }
    anolog/<i> { p, s, c, min, trecho, observo, entendo, aplico, versiculo, mensagem }   (i = dia do plano, 0 a 311)
    anodom/<d> { aprendi, culto, versiculo, c, min }   ·   session/ano { i | d, start }
-   Concluir cria devos/ano-<i> (ou devos/dom-<d>) e marca os capítulos em bible/main: conta na missão, no XP e nas conquistas. */
+   Concluir cria devos/ano-<i> (ou devos/dom-<d>) e marca os capítulos em bible/main: conta na missão e nas medalhas. */
 const ANO_N = ANO.plan.length;
 const anoCfg = () => store.doc('plano/ano');
 const capCode = (b) => (b === 'Ex' ? 'Êx' : b);
@@ -98,7 +98,7 @@ VIEWS.ano = () => {
     ${fim.length ? `<p class="tiny muted">Com esta leitura você conclui ${fim.map((b) => ANO.books[b][0]).join(' e ')}.</p>` : ''}`;
   const intro = inicios.map((b) => bookCard(b, 'Antes de começar', !curto)).join('') + retomadas.map(([b, a]) => bookCard(b, `De volta a ${ANO.books[b][0]}, a partir do capítulo ${a}`)).join('');
   const concl = L.c ? `<div class="done-note">${ic('check', 16)} Devocional concluído ${L.c === today() ? 'hoje' : 'em ' + shortDate(L.c)}${L.min ? ` · ${L.min} min` : ''}</div>`
-    : `<button class="btn wide" data-act="anoConcluir" data-id="${i}">Concluir devocional · +${XP.devocional} XP</button>`;
+    : `<button class="btn wide" data-act="anoConcluir" data-id="${i}">Concluir devocional</button>`;
   const passos = curto ? [
     passo(1, 'Pare e ore', 2, '<p>Respire, deixe o celular de lado e peça que Deus fale com você pelo texto.</p>'),
     passo(2, 'Leia', 15, intro + leitura),
@@ -141,6 +141,6 @@ function anoDomingoView(s) {
       passo(6, 'Versículo da semana', 5, `<p>Escolha um versículo para guardar até o próximo domingo. Ele aparece no topo dos devocionais da semana.</p>
         ${versos.length ? `<div class="hab-chips">${versos.map((v) => `<button class="chip" data-act="anoUsarVerso" data-id="${s}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''}
         ${fld('versiculo', 'Versículo para guardar', '', 'Ex.: Romanos 8:28')}
-        ${D.c ? `<div class="done-note">${ic('check', 16)} Domingo concluído${D.min ? ` · ${D.min} min` : ''}</div>` : `<button class="btn wide" data-act="anoConcluirDom" data-id="${s}">Concluir o domingo · +${XP.devocional} XP</button>`}`),
+        ${D.c ? `<div class="done-note">${ic('check', 16)} Domingo concluído${D.min ? ` · ${D.min} min` : ''}</div>` : `<button class="btn wide" data-act="anoConcluirDom" data-id="${s}">Concluir o domingo</button>`}`),
     ].join('')}</ol>`;
 }

@@ -92,10 +92,10 @@ Object.assign(ACT, {
 Object.assign(FORMS, {
   medida: (v, f) => { const d = { date: v.date }; Object.keys(MEDIDAS).forEach((k) => { const n = num(v[k]); if (n !== undefined) d[k] = n; });
     if (Object.keys(d).length < 2) { toast('Preencha pelo menos uma medida'); return; }
-    const novo = !f.dataset.id; store.set('medidas/' + (f.dataset.id || uid()), d); closeModal(); if (novo) floatXP(`+${XP.saude} XP`); },
+    const novo = !f.dataset.id; store.set('medidas/' + (f.dataset.id || uid()), d); closeModal(); if (novo) floatXP(); },
   exame: (v, f) => { const itens = {}; Object.keys(EXAMES).forEach((k) => { const n = num(v['e_' + k]); if (n !== undefined) itens[k] = n; });
     if (!Object.keys(itens).length) { toast('Preencha pelo menos um marcador'); return; }
     const novo = !f.dataset.id; store.set('exames/' + (f.dataset.id || uid()), { date: v.date, lab: v.lab.trim(), itens, notas: v.notas.trim() }); closeModal();
-    if (novo) { const fora = Object.entries(itens).filter(([k, n]) => statusEx(k, n) !== 'ok').length; toast(fora ? `Exame salvo. ${fora} marcador(es) fora da faixa geral.` : `Exame salvo. Tudo na faixa geral · +${XP.exame} XP`); } },
+    if (novo) { const fora = Object.entries(itens).filter(([k, n]) => statusEx(k, n) !== 'ok').length; toast(fora ? `Exame salvo. ${fora} marcador(es) fora da faixa geral.` : `Exame salvo. Tudo na faixa geral`); } },
   saudeCfg: (v) => { store.merge('config/main', { altura: num(v.altura) || '', metaPeso: num(v.metaPeso) || '' }); closeModal(); toast('Salvo'); },
 });

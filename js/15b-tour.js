@@ -1,7 +1,7 @@
 /* ============ Tour de boas-vindas: um cartão por área, em destaque; dá para ligar/desligar cada área e já ativar os avisos ============
    Aparece uma vez (config/main.tourDone). Em Ajustes: "Ver o tour de novo". */
 const TOUR = [
-  { k: 'oi', cor: 'var(--brand)', icon: 'sparkle', t: 'Bem-vindo ao Ritmo', d: 'Hábitos, treino, leitura, fé, escrita e saúde num só lugar. Cada coisa que você faz vale XP, mantém sua sequência e desbloqueia medalhas.', b: ['Um dia de cada vez', 'Tudo sincronizado entre celular e computador', 'Você escolhe o que usar'] },
+  { k: 'oi', cor: 'var(--brand)', icon: 'sparkle', t: 'Bem-vindo ao Ritmo', d: 'Hábitos, treino, leitura, fé, escrita e saúde num só lugar. Cada coisa que você faz mantém sua sequência e desbloqueia medalhas.', b: ['Um dia de cada vez', 'Tudo sincronizado entre celular e computador', 'Você escolhe o que usar'] },
   { k: 'habitos', t: 'Hábitos', d: 'Marque o que fez hoje com um toque. Hábitos podem ter contagem, como 8 copos de água.', b: ['Força do hábito que não zera de uma vez', 'Porcentagem do mês e grade de 4 semanas', 'Lembrete no horário de cada um'] },
   { k: 'treino', t: 'Treino', d: 'Monte fichas e treine com séries, cargas e descanso automático. O app sugere a carga da próxima vez.', b: ['Animação e dica de cada exercício', 'Recordes pessoais e evolução em gráfico', 'Séries por músculo na semana'] },
   { k: 'leitura', t: 'Leitura', d: 'Sua estante com capas. Toque num livro para ler, ligue o cronômetro e registre as páginas.', b: ['Previsão de quando termina o livro', 'Citações guardadas', 'Meta de livros no ano'] },

@@ -61,12 +61,12 @@ function finishSession() {
     if (nk > maxKg) prs.push({ ex: x.id, kind: 'peso', val: nk }); else if (nb > best + 0.01) prs.push({ ex: x.id, kind: '1rm', val: Math.round(nb) });
   }
   const volume = ex.reduce((a, x) => a + trab(x).reduce((b, z) => b + z.kg * z.reps, 0), 0), min = Math.max(1, Math.round((end - s.start) / 60000));
-  const id = s.editId || uid(), xp = XP.treino + prs.length * XP.pr;
+  const id = s.editId || uid();
   store.set('workouts/' + id, { ...(s.editId ? store.doc('workouts/' + id) : {}), date: isoOf(new Date(s.start)), start: s.start, end, min, name: s.name, type: 'Musculação', routineId: s.routineId, ex, volume, prs });
   store.del('session/treino'); S.rest = null; S.page = 'treino'; render();
   if (s.editId) { toast('Treino atualizado'); return; }
   confetti();
-  openModal('Treino concluído', `<div class="unlock"><div class="big-num serif">+${xp} XP</div>
+  openModal('Treino concluído', `<div class="unlock"><div class="big-num serif">${ic('check', 40)}</div>
     <div class="stats three"><div><b class="serif">${min}</b><span>minutos</span></div><div><b class="serif">${ex.reduce((a, x) => a + trab(x).length, 0)}</b><span>séries</span></div><div><b class="serif">${fmt(volume)}</b><span>kg de volume</span></div></div>
     ${prs.length ? `<span class="eyebrow red">Recordes pessoais</span>${prs.map((p) => `<div class="pr-row static">${ic('trophy', 18)}<span class="grow">${esc(exById(p.ex).n)}</span><b class="serif">${fmt(p.val)} kg</b></div>`).join('')}` : ''}
     <button class="btn wide" data-act="fechar">Fechar</button></div>`);
@@ -142,6 +142,6 @@ Object.assign(FORMS, {
   treino: (v, f) => {
     const id = f.dataset.id || uid(), novo = !f.dataset.id;
     store.set('workouts/' + id, { ...(store.doc('workouts/' + id) || {}), date: v.date, type: v.type, name: v.type, min: Number(v.min) || 0, effort: Number(v.effort) || 0, notes: v.notes.trim() });
-    closeModal(); if (novo) { floatXP(`+${XP.treino} XP`); toast(`Atividade registrada · +${XP.treino} XP`); } checkFullDay();
+    closeModal(); if (novo) { floatXP(); toast(`Atividade registrada`); } checkFullDay();
   },
 });
