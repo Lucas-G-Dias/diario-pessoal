@@ -50,7 +50,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `js/16-boot.js` | `render()` com transição, navegação, folha de baixo, eventos, relógio de 1 s, início (sempre o último) |
 | `css/base.css` · `telas.css` · `areas.css` · `motion.css` · `extras.css` · `mobile.css` · `painel.css` | tokens, personalização e formulários · casca/Hábitos/Metas · demais áreas · animações · celular e tablet (< 1024 px) · mosaico do Início, Meu ano, Ajustes em seções e fonte mono |
 | `icons/` · `docs/marca.html` | logo (`logo.svg`, PNGs do ícone) e guia da identidade visual |
-| `sw.js` | offline e notificações |
+| `sw.js` | offline e notificações; busca sempre perguntando ao servidor (`cache: 'no-cache'`), e 16-boot.js recarrega a tela uma vez quando uma versão nova assume (`controllerchange`, não recarrega com janela aberta) |
 | `supabase/schema.sql` | tabelas e RLS |
 | `supabase/functions/lembretes` | lembretes push (pg_cron a cada 15 min); `plano.ts` tem a cópia compacta do plano anual para dizer a leitura do dia; resumo da semana no domingo 20h |
 

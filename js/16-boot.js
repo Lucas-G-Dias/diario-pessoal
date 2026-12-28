@@ -149,7 +149,13 @@ applyTheme();
 
 async function boot() {
   const h = location.hash.slice(1); if (VIEWS[h]) S.page = h;
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    /* versão nova instalada: recarrega uma vez para mostrá-la (não recarrega na primeira instalação nem no meio de um formulário) */
+    const tinha = !!navigator.serviceWorker.controller; let recarregou = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!tinha || recarregou) return; recarregou = true;
+      if ($('#modal')?.open) { toast('Versão nova pronta. Ela aparece quando você recarregar.'); return; } location.reload(); });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {});
+  }
   if (LOCAL) { S.auth = 'in'; store.load(); render(); celebrate(); return; }
   sb.auth.onAuthStateChange((ev, session) => {
     if (ev === 'PASSWORD_RECOVERY') S.recuperar = true;
