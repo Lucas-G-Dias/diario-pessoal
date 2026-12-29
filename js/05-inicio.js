@@ -146,3 +146,12 @@ Object.assign(ACT, {
 });
 CHG.topTexto = (el) => { const i = Number(el.dataset.id), top = [0, 1, 2].map((k) => diaDoc().top?.[k] || { t: '', ok: false }); top[i] = { ...top[i], t: el.value.trim(), ok: el.value.trim() ? top[i].ok : false }; salvarDia({ top }); };
 CHG.diaLinha = (el) => salvarDia({ linha: el.value }, true);
+
+/* computador largo: cada bloco vai para a coluna mais curta, na ordem de importância (sem buraco embaixo) */
+function equilibrarInicio() {
+  const m = document.querySelector('.painel-dia .mural.m3'); if (!m || innerWidth < 1280) return;
+  const cols = [...m.children], itens = [...m.querySelectorAll('.mural-i')].sort((a, b) => (parseFloat(a.style.order) || 0) - (parseFloat(b.style.order) || 0));
+  const alt = itens.map((i) => i.getBoundingClientRect().height), soma = [0, 0, 0];
+  itens.forEach((it, k) => { const c = soma.indexOf(Math.min(...soma)); cols[c].appendChild(it); soma[c] += alt[k] + 18; });
+}
+addEventListener('resize', () => { clearTimeout(S.eqT); S.eqT = setTimeout(() => S.page === 'inicio' && equilibrarInicio(), 150); });

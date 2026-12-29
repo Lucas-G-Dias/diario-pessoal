@@ -67,6 +67,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 
 ## Padrões
 - **Sempre responsivo**: toda tela precisa funcionar de 360 px (celular pequeno) a 1440 px (monitor), passando por tablet. Use `minmax(0, 1fr)` em grades, nada de largura fixa que vaze, e rode `node tests/responsivo.cjs` (com `python3 -m http.server 8765` aberto) antes de publicar: ele tem de dizer "nenhum vazamento".
+- Início no computador largo (≥ 1280 px): `equilibrarInicio()` (05-inicio.js, chamado no fim de `render()` e ao redimensionar) mede cada bloco e põe na coluna mais curta, na ordem do número do `mural`.
 - Cartões de alturas diferentes lado a lado no computador: use `mural([[1, htmlA], [3, htmlC]], [[2, htmlB], [4, htmlD]])` (01-base.js), duas colunas independentes sem buraco; o número é a ordem no celular. Devocional e Saúde usam colunas CSS em `.dev-body`.
 - Testes antes de publicar: `node tests/responsivo.cjs` ("nenhum vazamento") **e** `node tests/sobreposicao.cjs` ("nenhuma sobreposição"). O de sobreposição também acusa cartões colados, botão ou texto que sai do próprio cartão e barra lateral que não cabe na altura (testa 1024×680 e 1280×720). Cartão de página no computador: a regra `.page[class*=pg-] > .card` zera a margem, então o espaço vem do `gap` da grade; não troque `display` da página para `block`.
 - Boas práticas (hábitos, metas, estudos, saúde, leitura bíblica) e as fontes ficam em `docs/boas-praticas.md`; siga-as ao criar recursos novos.

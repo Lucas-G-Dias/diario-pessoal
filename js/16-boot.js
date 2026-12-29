@@ -49,6 +49,7 @@ function render() {
       <button class="lvl-chip" data-act="perfil" aria-label="Seu perfil: ${g.streak} dias de sequência">${ic('flame', 14)}<b>${g.streak}</b>${avatarHTML(28)}</button></div></header>
     <main class="page pg-${S.page} ${novo ? 'enter' : ''}">${S.page === 'ano' ? `<button class="back" data-page="devocional">${ic('chev', 16)} Devocional</button>` : SUB.includes(S.page) ? `<button class="back" data-page="menu">${ic('chev', 16)} Menu</button>` : ''}${AREA_GRUPO[S.page] ? grupoTabs(S.page) : ''}${view()}</main></div></div>
     <nav class="nav" aria-label="Abas">${nav}</nav>`;
+  if (S.page === 'inicio') equilibrarInicio();
   scrollTo(0, y);
   tourTalvez();
   if (S.page === 'inicio' && !S.bdayFesta && ehAniversario()) { S.bdayFesta = true; setTimeout(() => confetti(160), 700); }
@@ -66,7 +67,7 @@ function loginView() {
 
 /* espera no máximo ms; depois desiste com o erro 'tempo' (para nunca ficar parado sem resposta) */
 const comLimite = (p, ms) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error('tempo')), ms))]);
-const VERSAO = '26'; // igual ao número do CACHE em sw.js
+const VERSAO = '27'; // igual ao número do CACHE em sw.js
 FORMS.login = async (v) => {
   S.authErr = '';
   if (S.authMode === 'criar' && (v.password.length < 8 || !/[a-z]/i.test(v.password) || !/\d/.test(v.password))) { S.authErr = 'Use uma senha com pelo menos 8 caracteres, com letras e números.'; render(); return; }
