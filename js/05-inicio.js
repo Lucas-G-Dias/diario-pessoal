@@ -40,7 +40,19 @@ function tileTop3() {
   const top = [0, 1, 2].map((i) => diaDoc().top?.[i] || { t: '', ok: false }), feitos = top.filter((x) => x.t && x.ok).length, com = top.filter((x) => x.t).length;
   return `<section class="card bloco ${com && feitos === com ? 'feito' : ''}">${tileHead('target', 'var(--brand)', 'Top 3 de hoje', com ? `${feitos}/${com}` : '')}
     <div class="top3">${top.map((x, i) => `<div class="top-l ${x.ok ? 'on' : ''}"><button class="hab-c" data-act="topMarcar" data-id="${i}" aria-label="${x.ok ? 'Desmarcar' : 'Marcar'} item ${i + 1}" ${x.t ? '' : 'disabled'}>${x.ok ? ic('check', 14) : ''}</button>
-      <input value="${esc(x.t)}" data-chg="topTexto" data-id="${i}" placeholder="${['A mais importante', 'A segunda', 'A terceira'][i]}" aria-label="Prioridade ${i + 1}" maxlength="80"></div>`).join('')}</div></section>`;
+      <input value="${esc(x.t)}" data-chg="topTexto" data-id="${i}" placeholder="${['A mais importante', 'A segunda', 'A terceira'][i]}" aria-label="Prioridade ${i + 1}" maxlength="80"></div>`).join('')}</div>${outrasTarefas()}</section>`;
+}
+
+/* outras tarefas (casa, pessoais): ficam até serem feitas; a feita some no dia seguinte (tarefas/<id>: t, criado, feito) */
+const tarefasDoDia = (d = habDia()) => store.col('tarefas').filter((x) => (x.criado || '') <= d && (!x.feito || x.feito === d))
+  .sort((a, b) => (a.criado || '').localeCompare(b.criado || '') || (a.ts || 0) - (b.ts || 0));
+function outrasTarefas() {
+  const ts = tarefasDoDia(), ver = S.tarefasTodas ? ts : ts.slice(0, 5), resto = ts.length - ver.length;
+  return `<div class="tarefas"><span class="bl-l">Outras tarefas${ts.length ? ` · ${ts.filter((x) => !x.feito).length}` : ''}</span>
+    ${ver.map((x) => `<div class="tarefa ${x.feito ? 'on' : ''}"><button class="hab-c" data-act="tarefaMarcar" data-id="${x.id}" aria-label="${x.feito ? 'Desmarcar' : 'Marcar'} ${esc(x.t)}">${x.feito ? ic('check', 12) : ''}</button>
+      <span class="grow">${esc(x.t)}</span><button class="tarefa-x" data-act="tarefaApagar" data-id="${x.id}" aria-label="Apagar ${esc(x.t)}">${ic('x', 13)}</button></div>`).join('')}
+    ${resto > 0 ? `<button class="link tiny" data-act="tarefasMais">Ver mais ${resto}</button>` : S.tarefasTodas && ts.length > 5 ? `<button class="link tiny" data-act="tarefasMais">Mostrar menos</button>` : ''}
+    <form data-form="tarefaNova" class="tarefa-nova"><input name="t" maxlength="100" placeholder="+ Adicionar tarefa" aria-label="Nova tarefa" autocomplete="off"></form></div>`;
 }
 
 /* 4. água: copo que enche */
@@ -132,6 +144,9 @@ VIEWS.inicio = () => {
 };
 
 Object.assign(ACT, {
+  tarefaMarcar: (id) => { const x = store.doc('tarefas/' + id); if (!x) return; store.set('tarefas/' + id, { ...x, feito: x.feito ? null : habDia() }); if (!x.feito) haptic(10); },
+  tarefaApagar: (id) => store.del('tarefas/' + id),
+  tarefasMais: () => { S.tarefasTodas = !S.tarefasTodas; render(); },
   topMarcar: (i) => { const top = [...(diaDoc().top || [])]; if (!top[i]?.t) return; top[i] = { ...top[i], ok: !top[i].ok }; salvarDia({ top }); if (top[i].ok) haptic(10); },
   diaHumor: (n) => { salvarDia({ humor: diaDoc().humor === Number(n) ? 0 : Number(n) }); haptic(8); },
   diaEnergia: (n) => { salvarDia({ energia: diaDoc().energia === Number(n) ? 0 : Number(n) }); haptic(8); },
@@ -145,6 +160,8 @@ Object.assign(ACT, {
   },
 });
 CHG.topTexto = (el) => { const i = Number(el.dataset.id), top = [0, 1, 2].map((k) => diaDoc().top?.[k] || { t: '', ok: false }); top[i] = { ...top[i], t: el.value.trim(), ok: el.value.trim() ? top[i].ok : false }; salvarDia({ top }); };
+FORMS.tarefaNova = (v) => { const t = (v.t || '').trim(); if (!t) return;
+  store.set('tarefas/' + uid(), { t, criado: habDia(), feito: null, ts: Date.now() }); setTimeout(() => document.querySelector('.tarefa-nova input')?.focus(), 30); };
 CHG.diaLinha = (el) => salvarDia({ linha: el.value }, true);
 
 /* computador largo: cada bloco vai para a coluna mais curta, na ordem de importância (sem buraco embaixo) */
