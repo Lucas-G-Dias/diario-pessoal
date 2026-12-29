@@ -66,7 +66,7 @@ function loginView() {
 
 /* espera no máximo ms; depois desiste com o erro 'tempo' (para nunca ficar parado sem resposta) */
 const comLimite = (p, ms) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error('tempo')), ms))]);
-const VERSAO = '25'; // igual ao número do CACHE em sw.js
+const VERSAO = '26'; // igual ao número do CACHE em sw.js
 FORMS.login = async (v) => {
   S.authErr = '';
   if (S.authMode === 'criar' && (v.password.length < 8 || !/[a-z]/i.test(v.password) || !/\d/.test(v.password))) { S.authErr = 'Use uma senha com pelo menos 8 caracteres, com letras e números.'; render(); return; }
@@ -117,7 +117,7 @@ document.addEventListener('pointerdown', (e) => { S.tap = { x: e.clientX, y: e.c
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-act]'), p = e.target.closest('[data-page]');
   if (a && ACT[a.dataset.act]) { e.preventDefault(); if (a.disabled) return; ACT[a.dataset.act](a.dataset.id, a); return; }
-  if (p) { closeModal(); if (p.dataset.page !== 'habitos') S.habDia = null; S.page = p.dataset.page; history.replaceState(null, '', '#' + S.page); render(); }
+  if (p) { closeModal(); if (!['habitos', 'inicio', 'dieta'].includes(p.dataset.page)) S.habDia = null; S.page = p.dataset.page; history.replaceState(null, '', '#' + S.page); render(); }
 });
 document.addEventListener('change', (e) => { const el = e.target.closest('[data-chg]'); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el); });
 document.addEventListener('input', (e) => { const el = e.target.closest('[data-inp]'); if (el && CHG[el.dataset.inp]) CHG[el.dataset.inp](el); });

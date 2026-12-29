@@ -81,7 +81,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 - Número digitado pela pessoa (litros, quilos): campo `type="text" inputmode="decimal"` e troca de vírgula por ponto, porque no Brasil se digita "0,4".
 - Dieta: refeição nova guarda `desde` (só conta a partir do dia em que entrou); apagar guarda `ate` (some do plano, histórico continua); dia na dieta = adesão de 80% ou mais.
 - Plano anual "na ordem" (padrão; `plano/ano.ordem === false` mantém as datas): a primeira leitura não feita que ficou para trás vira a de hoje (`anoAncoras()` calcula âncoras virtuais, nada é gravado); `lembretes/index.ts` faz a mesma conta.
-- Hábitos: `habDia()` é o dia que a tela mostra (`S.habDia`, até 30 dias atrás; volta para hoje ao sair da tela); de madrugada (antes das 5h) os Próximos passos oferecem "Fechar o dia de ontem".
+- Dias anteriores: `habDia()` é o dia que a tela mostra (`S.habDia`, até 30 dias atrás), com o seletor `diaNavBar()` (06-habitos.js) em Início, Hábitos e Dieta; vale para hábitos, refeições, água, leitura, Top 3, humor, uma linha, escrita e devocional novos. Volta para hoje ao sair dessas telas. Grave sempre em `habDia()`, não em `today()`, nesses registros. Leitura e Estudos têm campo "Dia" no formulário; Saúde, Treino e Trabalho já tinham data. De madrugada (antes das 5h) os Próximos passos oferecem "Fechar o dia de ontem".
 - Plano anual: `bible/main.plan === 'ano'` ativa o cartão guiado; concluir um dia gera `devos/ano-<i>` (conta na missão e no XP).
 - Ao mudar o plano anual (js/10a-ano-dados.js), regenere `supabase/functions/lembretes/plano.ts` e publique a função de novo.
 - Gravar sempre por `store.set/merge/del`. Campo digitado no meio de uma tela: `store.set(path, data, true)` (não redesenha).

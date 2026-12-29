@@ -58,7 +58,7 @@ CHG.contaPalavras = (el) => { const w = el.form.querySelector('.wc'); if (w) w.t
 FORMS.entrada = (v, f) => {
   const grat = [v.g0, v.g1, v.g2].filter((x) => x !== undefined).map((x) => x.trim());
   if (!v.text.trim() && !grat.some(Boolean)) { toast('Escreva alguma coisa'); return; }
-  const id = f.dataset.id || uid(), novo = !f.dataset.id, old = store.doc('journal/' + id) || { date: today(), time: new Date().toTimeString().slice(0, 5) };
+  const id = f.dataset.id || uid(), novo = !f.dataset.id, old = store.doc('journal/' + id) || { date: habDia(), time: new Date().toTimeString().slice(0, 5) };
   const txt = v.text.trim(), w = words(txt) + words(grat.join(' '));
   store.set('journal/' + id, { ...old, mood: Number(v.mood) || 0, prompt: f.dataset.prompt || '', text: txt, grat: grat.some(Boolean) ? grat : [], words: w });
   closeModal(); if (novo) { floatXP(); toast(`Entrada salva · ${w} palavras`); } checkFullDay();

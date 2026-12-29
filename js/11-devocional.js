@@ -96,7 +96,7 @@ Object.assign(ACT, {
 
 Object.assign(FORMS, {
   devocional: (v, f) => {
-    const id = f.dataset.id || uid(), novo = !f.dataset.id, old = store.doc('devos/' + id) || { date: today() };
+    const id = f.dataset.id || uid(), novo = !f.dataset.id, old = store.doc('devos/' + id) || { date: habDia() };
     store.set('devos/' + id, { ...old, passage: v.passage.trim(), obs: v.obs.trim(), app: v.app.trim(), prayer: v.prayer.trim() });
     closeModal(); if (novo) { floatXP(); toast(`Devocional feito`); } checkFullDay();
   },

@@ -6,7 +6,7 @@ const MOTIVOS_DIETA = {
   pulei: ['Sem tempo', 'Sem fome', 'Esqueci', 'Sem comida pronta', 'Compromisso', 'Acordei tarde'],
 };
 ACT.dietaDetalhe = (id, dia) => {
-  const d = dia || today(), r = dietaCfg().refeicoes.find((x) => x.id === id), L = dietaLog(d), s = L.r[id]; if (!r || !MOTIVOS_DIETA[s]) return;
+  const d = dia || habDia(), r = dietaCfg().refeicoes.find((x) => x.id === id), L = dietaLog(d), s = L.r[id]; if (!r || !MOTIVOS_DIETA[s]) return;
   const fora = s === 'fora', m = L.motivos?.[id] || '';
   openModal(fora ? `${r.nome}: o que foi diferente?` : `${r.nome}: o que aconteceu?`, `<form data-form="dietaDetalhe" data-id="${id}" data-dia="${d}">
     <p class="tiny muted">${fora ? 'Anote o que comeu a mais ou de diferente.' : 'Anote por que não deu.'} Não é para se justificar: é para você enxergar onde o plano escapa e ajustar.</p>

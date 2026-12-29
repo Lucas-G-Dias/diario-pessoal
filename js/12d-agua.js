@@ -10,7 +10,7 @@ const litros = (ml) => (ml >= 1000 ? fmt(Math.round(ml / 100) / 10) + ' L' : Mat
 
 /* cartão da água (Início e Dieta); na Dieta mostra também os últimos 7 dias */
 function aguaCard(semana) {
-  const t = today(), ml = aguaDia(t), meta = aguaMeta(), ult = (dietaLog(t).goles || []).slice(-1)[0], ok = ml >= meta;
+  const t = habDia(), ml = aguaDia(t), meta = aguaMeta(), ult = (dietaLog(t).goles || []).slice(-1)[0], ok = ml >= meta;
   const dias = semana ? lastDays(7).map((d) => { const v = aguaDia(d); return `<div class="ag-d ${d === t ? 'hoje' : ''}" title="${shortDate(d)}: ${litros(v)}"><i style="--h:${Math.min(1, v / meta) * 100}%" class="${v >= meta ? 'ok' : ''}"></i><span>${d === t ? "hoje" : DIAS[dow(d)].slice(0, 3)}</span></div>`; }).join('') : '';
   return `<section class="card agua-card ${ok ? 'batida' : ''}"><div class="agua-top">${ring(ml / meta, '#0a84ff', 66, ok ? ic('check', 22) : ic('drop', 22))}
       <div class="grow"><span class="eyebrow">Água hoje</span><b class="agua-v">${litros(ml)} <small>de ${litros(meta)}</small></b>
@@ -23,7 +23,7 @@ function aguaCard(semana) {
 }
 
 function aguaSomar(delta) {
-  const t = today(), L = dietaLog(t), antes = aguaDia(t), meta = aguaMeta(), agora = new Date();
+  const t = habDia(), L = dietaLog(t), antes = aguaDia(t), meta = aguaMeta(), agora = new Date();
   const goles = [...(L.goles || []), { ml: delta, h: `${pad(agora.getHours())}:${pad(agora.getMinutes())}` }];
   const { agua, ...resto } = L; store.set('dietalog/' + t, { ...resto, ml: antes + delta, goles });
   if (antes < meta && antes + delta >= meta) { confetti(50); toast(`Meta de água batida: ${litros(antes + delta)}!`); } else { haptic(8); toast(`+ ${litros(delta)} · ${litros(antes + delta)} hoje`); }
@@ -32,7 +32,7 @@ function aguaSomar(delta) {
 Object.assign(ACT, {
   aguaMais: (v) => aguaSomar(Number(v)),
   aguaDesfazer: () => {
-    const t = today(), L = dietaLog(t), g = [...(L.goles || [])], ult = g.pop(); if (!ult) return;
+    const t = habDia(), L = dietaLog(t), g = [...(L.goles || [])], ult = g.pop(); if (!ult) return;
     store.set('dietalog/' + t, { ...L, ml: Math.max(0, aguaDia(t) - ult.ml), goles: g }); toast(`Tirei ${litros(ult.ml)}`);
   },
   aguaOutro: () => openModal('Quanto você bebeu?', `<form data-form="aguaOutro"><div class="grid2"><label>Quantidade<input name="qtd" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" required autofocus autocomplete="off" placeholder="Ex.: 400"></label>

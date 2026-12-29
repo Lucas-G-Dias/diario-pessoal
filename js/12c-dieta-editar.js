@@ -15,7 +15,7 @@ function formRefeicao(r = {}, semApagar) {
 /* folha da refeição: marcar grande, anotação e edição no mesmo lugar */
 ACT.refAbrir = (id) => {
   const r = dietaCfg().refeicoes.find((x) => x.id === id); if (!r) return;
-  const L = dietaLog(today()), s = L.r[id]; S.refAberta = id;
+  const L = dietaLog(habDia()), s = L.r[id]; S.refAberta = id;
   openModal(r.nome, `<div class="ref-sheet"><div class="ref-sheet-top"><span class="tl-ic big">${ic(refIcon(r), 26)}</span><div><b>${r.hora}</b><span class="tiny muted">${DIAS_REF.find((d) => d[0] === (r.dias || 'todos'))[1]}</span></div></div>
     <div class="ref-grandes">${Object.entries(ST_DIETA).map(([k, [n, ico, cor]]) => `<button class="${s === k ? 'on' : ''}" style="--bc:${cor}" data-act="dietaMarcar" data-id="${id}:${k}" aria-pressed="${s === k}"><span>${ic(ico, 22)}</span>${n}<small>${k === 'ok' ? '1 ponto' : k === 'fora' ? 'meio ponto' : '0 ponto'}</small></button>`).join('')}</div>
     <label>Anotação de hoje<textarea rows="2" data-inp="refNota" data-id="${id}" placeholder="Ex.: pizza no aniversário, comi menos arroz">${esc(L.notas?.[id] || '')}</textarea></label>
@@ -31,7 +31,7 @@ ACT.refApagar = (id) => {
   salvarRefeicoes(dietaCfg().refeicoes.map((x) => (x.id === id ? { ...x, ate: today() } : x)).filter((x) => !(x.id === id && (!x.desde || x.desde >= today()) && x.desde === today())));
   closeModal(); render(); toast(`${r.nome} saiu do plano`);
 };
-CHG.refNota = (el) => { const id = el.dataset.id, L = dietaLog(today()); store.set('dietalog/' + today(), { ...L, notas: { ...(L.notas || {}), [id]: el.value } }, true); };
+CHG.refNota = (el) => { const id = el.dataset.id, L = dietaLog(habDia()); store.set('dietalog/' + habDia(), { ...L, notas: { ...(L.notas || {}), [id]: el.value } }, true); };
 
 FORMS.refeicao = (v, f) => {
   const lista = [...dietaCfg().refeicoes], id = f.dataset.id, dado = { nome: v.nome.trim(), hora: v.hora, dias: v.dias || 'todos', icon: v.icon };

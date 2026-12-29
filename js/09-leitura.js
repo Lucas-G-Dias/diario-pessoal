@@ -103,6 +103,7 @@ function formLeitura(b, min) {
   return `<form data-form="leitura" data-id="${b.id}" data-min="${min || 0}"><p class="muted">${esc(b.title)} · você estava na página <b>${fmt(b.page || 0)}</b> de ${fmt(b.pages)}.${min ? ` Leu por <b>${min} min</b>.` : ''}</p>
     <label>Parei na página<input name="page" type="number" min="0" max="${b.pages}" inputmode="numeric" required autofocus></label>
     <div class="quick">${[5, 10, 20, 30, 50].map((n) => `<button type="button" class="chip" data-act="somarPaginas" data-id="${n}">+${n}</button>`).join('')}</div>
+    <label>Dia da leitura<input name="dia" type="date" value="${habDia()}" max="${today()}" min="${addDays(today(), -30)}"></label>
     <div class="form-actions"><button class="btn">Registrar</button></div></form>`;
 }
 
@@ -136,7 +137,7 @@ Object.assign(FORMS, {
   },
   leitura: (v, f) => {
     const id = f.dataset.id, b = store.doc('books/' + id), page = clamp(Number(v.page), 0, b.pages), diff = page - (b.page || 0), min = Number(f.dataset.min) || 0;
-    const p = 'reading/' + today(), day = store.doc(p) || { pages: 0, byBook: {} };
+    const dia = v.dia && v.dia <= today() ? v.dia : today(), p = 'reading/' + dia, day = store.doc(p) || { pages: 0, byBook: {} };
     if (diff > 0 || min) store.set(p, { ...day, pages: day.pages + Math.max(0, diff), byBook: { ...day.byBook, [id]: (day.byBook?.[id] || 0) + Math.max(0, diff) },
       min: (day.min || 0) + min, minBy: { ...(day.minBy || {}), [id]: (day.minBy?.[id] || 0) + min } }, true);
     if (min) store.del('session/leitura');

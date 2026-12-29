@@ -22,6 +22,7 @@ Object.assign(ACT, {
   estudoParar: () => { const s = estudoSess(); if (!s) return; const min = Math.max(1, Math.round((Date.now() - s.start) / 60000));
     openModal('Fim da sessão', `<form data-form="estudoFim"><div class="grid2"><label>Minutos<input name="min" type="text" inputmode="numeric" value="${min}"></label><label>Tema de hoje<input name="topico" value="${esc(s.topico || '')}" placeholder="Ex.: Verbos irregulares" autocomplete="off" maxlength="80"></label></div>
       <label>Teste-se: o que você lembra sem olhar? <span class="tiny muted">(escrever de cabeça fixa o conteúdo; serve de guia nas revisões)</span><textarea name="lembrei" rows="4" placeholder="Os pontos principais, com as suas palavras"></textarea></label>
+      <label>Dia<input name="dia" type="date" value="${isoOf(new Date(s.start))}" max="${today()}" min="${addDays(today(), -30)}"></label>
       <label class="check"><input type="checkbox" name="rev" checked> Marcar revisões em 1, 3, 7, 14 e 30 dias</label><div class="form-actions"><button class="btn">Salvar sessão</button></div></form>`); },
   estudoRevisei: (k) => { const [id, d] = k.split('|'), e = store.doc('estudo/' + id); if (!e) return; store.set('estudo/' + id, { ...e, revs: { ...(e.revs || {}), [d]: today() } }); haptic(12); toast('Revisão feita. A próxima já está marcada.'); },
   estudoApagar: (id) => { if (confirm('Apagar esta sessão?')) store.del('estudo/' + id); },
@@ -30,8 +31,9 @@ Object.assign(FORMS, {
   materia: (v, f) => { const id = f.dataset.id || uid(), m = Number(String(v.metaMin).replace(/\D/g, '')) || 0;
     store.set('materias/' + id, { ...(store.doc('materias/' + id) || {}), nome: v.nome.trim(), metaMin: m, cor: v.cor || CORES_EST[0] }); closeModal(); },
   estudoFim: (v) => { const s = estudoSess(); if (!s) { closeModal(); return; } const agora = new Date();
-    store.set('estudo/' + uid(), { date: today(), fim: `${pad(agora.getHours())}:${pad(agora.getMinutes())}`, materia: s.materia || '', min: clamp(Number(String(v.min).replace(/\D/g, '')) || 1, 1, 600), topico: (v.topico || '').trim(), lembrei: (v.lembrei || '').trim(), semRev: !v.rev, revs: {} }, true);
-    store.del('session/estudo'); closeModal(); confetti(40); toast(v.rev ? 'Sessão salva. Primeira revisão amanhã.' : 'Sessão salva.'); checkFullDay(); },
+    const dia = v.dia && v.dia <= today() ? v.dia : today();
+    store.set('estudo/' + uid(), { date: dia, fim: `${pad(agora.getHours())}:${pad(agora.getMinutes())}`, materia: s.materia || '', min: clamp(Number(String(v.min).replace(/\D/g, '')) || 1, 1, 600), topico: (v.topico || '').trim(), lembrei: (v.lembrei || '').trim(), semRev: !v.rev, revs: {} }, true);
+    store.del('session/estudo'); closeModal(); confetti(40); toast(v.rev ? `Sessão salva. Primeira revisão ${dia === today() ? 'amanhã' : 'em ' + shortDate(addDays(dia, 1))}.` : 'Sessão salva.'); checkFullDay(); },
 });
 /* a cada segundo (relógio de 16-boot.js): com tempo definido, no fim abre o "Fim da sessão"; no Pomodoro avisa a cada 25 min */
 function tickEstudo() {

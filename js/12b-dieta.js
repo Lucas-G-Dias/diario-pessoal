@@ -66,12 +66,13 @@ function dietaHoje() {
 }
 
 VIEWS.dieta = () => {
-  const t = today(), L = dietaLog(t), rs = refsDoDia(t), c = dietaCfg(), now = agoraMin(), a = adesaoDia(t);
+  const t = habDia(), L = dietaLog(t), rs = refsDoDia(t), c = dietaCfg(), now = agoraMin(), a = adesaoDia(t);
   const sem = adesaoPeriodo(lastDays(7)), mes = adesaoPeriodo(pastDays(periodOf('mes'))), escapa = maisEscapa();
   const marcadas = rs.filter((r) => L.r[r.id]).length;
   const pct = (v) => (v == null ? '—' : Math.round(v * 100) + '%');
   const grade = lastDays(28).map((d) => { const x = adesaoDia(d); return `<i class="${!x ? 'vazio' : x.pct >= 0.8 ? 'l4' : x.pct >= 0.5 ? 'l2' : 'l1'} ${d === t ? 'today' : ''}" title="${shortDate(d)}: ${x ? Math.round(x.pct * 100) + '%' : 'sem registro'}"></i>`; }).join('');
   return `<header class="top"><div><span class="eyebrow">${longDate(t)}</span><h1>Dieta</h1></div><button class="btn-sm" data-act="dietaAjustes">${ic('gear', 14)} Ajustes</button></header>
+    ${diaNavBar()}
     <section class="card dieta-hero">${ring(a ? a.pct : 0, AREAS.dieta[2], 96, `<b>${a ? Math.round(a.pct * 100) + '%' : '—'}</b><small>até agora</small>`)}
       <div class="stats three"><div><b>${pct(sem)}</b><span>últimos 7 dias</span></div><div><b>${pct(mes)}</b><span>no mês</span></div><div><b>${dietaStreak()}</b><span>dias seguidos</span></div></div></section>
     ${S.dietaEdit ? planoEditor() : `<section class="card refs"><div class="row-between"><span class="eyebrow">Refeições de hoje · ${marcadas}/${rs.length}</span>
@@ -90,7 +91,7 @@ VIEWS.dieta = () => {
 
 Object.assign(ACT, {
   dietaMarcar: (k) => {
-    const [id, s] = k.split(':'), t = today(), L = dietaLog(t), novo = L.r[id] === s ? undefined : s, r = { ...L.r }; if (novo) r[id] = novo; else delete r[id];
+    const [id, s] = k.split(':'), t = habDia(), L = dietaLog(t), novo = L.r[id] === s ? undefined : s, r = { ...L.r }; if (novo) r[id] = novo; else delete r[id];
     if (!store.doc('config/dieta')) store.set('config/dieta', { ...dietaCfg(), desde: t }, true);
     store.set('dietalog/' + t, { ...L, r }); if (novo === 'ok') floatXP(); else if (novo) haptic(10);
     if (novo && refsDoDia(t).every((x) => r[x.id])) { const a = adesaoDia(t); if (a.pct >= 0.8) { confetti(60); toast(`Dia na dieta! ${Math.round(a.pct * 100)}% de adesão`); } }

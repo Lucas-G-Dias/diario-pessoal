@@ -20,6 +20,14 @@ function habitStrength(h) {
 }
 /* dia que a tela de Hábitos está mostrando (hoje ou um dia anterior, até 30 dias) */
 const habDia = () => (S.habDia && S.habDia < today() ? S.habDia : today());
+/* seletor de dia (Início, Hábitos e Dieta): marcar o que ficou para trás, até 30 dias */
+function diaNavBar() {
+  const dia = habDia(), passado = dia !== today();
+  return `<div class="dia-nav ${passado ? 'passado' : ''}"><button class="icon-btn" data-act="habDiaNav" data-id="-1" aria-label="Dia anterior" ${dia <= addDays(today(), -30) ? 'disabled' : ''}>${ic('chev', 16)}</button>
+    <span class="grow"><b>${passado ? `Marcando ${diaNome(dia)}` : 'Hoje'}</b><span class="tiny muted">${longDate(dia)}</span></span>
+    ${passado ? `<button class="btn-sm" data-act="habDiaNav" data-id="0">Voltar para hoje</button>` : `<button class="btn-sm ghost" data-act="habDiaNav" data-id="-1">Ontem</button>`}
+    <button class="icon-btn prox" data-act="habDiaNav" data-id="1" aria-label="Próximo dia" ${passado ? '' : 'disabled'}>${ic('chev', 16)}</button></div>`;
+}
 const diaNome = (d) => (d === today() ? 'hoje' : d === addDays(today(), -1) ? 'ontem' : shortDate(d));
 const pctTxt = (r) => (r ? Math.round(r.pct * 100) + '%' : '—');
 
@@ -55,10 +63,7 @@ VIEWS.habitos = () => {
   const aba = S.habTab || (ativos.length ? 'meus' : 'biblioteca');
   const abas = `<div class="tabs-seg hab-abas" role="tablist">${[['meus', `Meus<span class="so-largo"> hábitos</span>${ativos.length ? ' · ' + ativos.length : ''}`], ['biblioteca', 'Biblioteca'], ['proprio', 'Personalizado']].map(([k, n]) => `<button role="tab" class="${aba === k ? 'on' : ''}" aria-selected="${aba === k}" data-act="habTab" data-id="${k}">${n}</button>`).join('')}</div>`;
   const dia = habDia(), passado = dia !== today();
-  const nav = `<div class="dia-nav ${passado ? 'passado' : ''}"><button class="icon-btn" data-act="habDiaNav" data-id="-1" aria-label="Dia anterior" ${dia <= addDays(today(), -30) ? 'disabled' : ''}>${ic('chev', 16)}</button>
-    <span class="grow"><b>${passado ? `Marcando ${diaNome(dia)}` : 'Hoje'}</b><span class="tiny muted">${longDate(dia)}</span></span>
-    ${passado ? `<button class="btn-sm" data-act="habDiaNav" data-id="0">Voltar para hoje</button>` : `<button class="btn-sm ghost" data-act="habDiaNav" data-id="-1">Ontem</button>`}
-    <button class="icon-btn prox" data-act="habDiaNav" data-id="1" aria-label="Próximo dia" ${passado ? '' : 'disabled'}>${ic('chev', 16)}</button></div>`;
+  const nav = diaNavBar();
   const head = `<header class="top"><h1 class="serif">Hábitos</h1><button class="btn-sm" data-act="habTab" data-id="proprio">${ic('plus', 16)} Hábito</button></header>${abas}`;
   if (aba === 'biblioteca') return head + bibliotecaHab(S.guiaArea || '');
   if (aba === 'proprio') return head + proprioHab();
@@ -102,7 +107,7 @@ Object.assign(ACT, {
   },
   /* simples: liga/desliga; com contagem: +1 até o alvo, depois volta a 0 */
   marcarHabito: (id) => {
-    const dia = S.page === 'habitos' ? habDia() : today(), h = { id, ...store.doc('habits/' + id) }, p = 'habitlog/' + dia, cur = store.doc(p) || { ids: {} }, t = h.target || 1;
+    const dia = habDia(), h = { id, ...store.doc('habits/' + id) }, p = 'habitlog/' + dia, cur = store.doc(p) || { ids: {} }, t = h.target || 1;
     const v = hVal(h, cur.ids), nv = t > 1 ? (v >= t ? 0 : v + 1) : (v ? 0 : 1), done = nv >= t;
     store.set(p, { ...cur, ids: { ...cur.ids, [id]: t > 1 ? nv : !!nv } });
     if (done) { floatXP(); checkFullDay(); } else if (nv) haptic(8);

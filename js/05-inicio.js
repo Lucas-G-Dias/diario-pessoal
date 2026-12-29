@@ -1,7 +1,8 @@
 /* ============ Início: painel do dia em mosaico (cada bloco mostra um número e um controle para mexer ali mesmo) ============
    dia/<data> { top: [{ t, ok }], linha, humor: 1-5, energia: 1-5 }  — Top 3, uma linha por dia e o check-in do dia */
-const diaDoc = (d = today()) => store.doc('dia/' + d) || {};
-const salvarDia = (patch, silent) => store.set('dia/' + today(), { ...diaDoc(), ...patch }, silent);
+/* o dia que a tela mostra: hoje ou um dia anterior escolhido no seletor (habDia, 06-habitos.js) */
+const diaDoc = (d = habDia()) => store.doc('dia/' + d) || {};
+const salvarDia = (patch, silent) => store.set('dia/' + habDia(), { ...diaDoc(), ...patch }, silent);
 
 /* cabeçalho de um bloco: ícone da área, rótulo em letra de máquina e um número pequeno à direita */
 const tileHead = (icon, cor, label, meta = '', page = '') => `<div class="bl-h"><span class="bl-ic" style="--c:${cor}">${ic(icon, 15)}</span><span class="bl-l">${label}</span>
@@ -14,7 +15,8 @@ function tileHoje() {
   return `<section class="card bloco hoje ${m.complete ? 'feito' : ''}"><div class="hoje-top">
       ${ring(m.pct / 100, 'var(--brand)', 92, `<b>${m.pct}%</b><small>hoje</small>`)}
       <div class="grow"><span class="bl-l">${longDate(today())}</span><h1>${greeting()}${nome ? `, <span class="grad-t">${esc(nome.split(' ')[0])}</span>` : ''}</h1>
-        <span class="muted">${m.complete ? 'Dia cumprido. Bom trabalho.' : falta === 1 ? 'Falta 1 coisa para fechar o dia' : `Faltam ${falta} coisas para fechar o dia`}</span></div>
+        <span class="muted">${m.complete ? 'Dia cumprido. Bom trabalho.' : falta === 1 ? 'Falta 1 coisa para fechar o dia' : `Faltam ${falta} coisas para fechar o dia`}</span>
+        ${habDia() === today() ? `<button class="link tiny dia-ontem" data-act="habDiaNav" data-id="-1">${ic('chev', 11)} Esqueceu de anotar? Editar ontem</button>` : ''}</div>
       <button class="selo-mini ${g.streak ? 'lit' : ''}" data-page="conquistas" aria-label="${g.streak} dias seguidos, ver medalhas">${ic('flame', 16)}<b>${g.streak}</b><small>${g.streak === 1 ? 'dia' : 'dias'}</small></button></div>
     ${ehAniversario() ? `<p class="bday-l">${ic('cake', 16)} Feliz aniversário! ${idade(cfg().birth)} anos.</p>` : ''}
     ${live ? `<button class="live" data-page="sessao">${ic('gym', 18)}<span>Treino em andamento</span><b class="tick" data-since="${live.start}">${mmss(Date.now() - live.start)}</b>${ic('chev', 16)}</button>` : ''}
@@ -23,8 +25,8 @@ function tileHoje() {
 
 /* 2. hábitos de hoje: tocar marca; com contagem, cada toque soma 1 */
 function tileHabitos() {
-  const t = today(), hs = activeHabits().filter((h) => habitDueOn(h, t)), log = habitsDone(t), feitos = hs.filter((h) => hDone(h, log)).length;
-  const ontem = addDays(t, -1), faltaO = new Date().getHours() < 5 ? activeHabits().filter((h) => habitDueOn(h, ontem) && !hDone(h, habitsDone(ontem))).length : 0;
+  const t = habDia(), hs = activeHabits().filter((h) => habitDueOn(h, t)), log = habitsDone(t), feitos = hs.filter((h) => hDone(h, log)).length;
+  const ontem = addDays(t, -1), faltaO = t === today() && new Date().getHours() < 5 ? activeHabits().filter((h) => habitDueOn(h, ontem) && !hDone(h, habitsDone(ontem))).length : 0;
   return `<section class="card bloco ${hs.length && feitos === hs.length ? 'feito' : ''}">${tileHead('habit', AREAS.habitos[2], 'Hábitos', hs.length ? `${feitos}/${hs.length}` : '', 'habitos')}
     ${faltaO ? `<button class="bl-aviso" data-act="habOntem">${ic('chev', 12)} Ontem ficaram ${plural(faltaO, 'hábito', 'hábitos')} sem marcar</button>` : ''}
     ${hs.length ? `<div class="hab-lista">${hs.map((h) => { const n = h.target || 1, v = hVal(h, log), ok = v >= n;
@@ -43,7 +45,7 @@ function tileTop3() {
 
 /* 4. água: copo que enche */
 function tileAgua() {
-  const ml = aguaDia(today()), meta = aguaMeta(), p = Math.min(1, ml / meta), bts = aguaRapido().slice(0, 2);
+  const ml = aguaDia(habDia()), meta = aguaMeta(), p = Math.min(1, ml / meta), bts = aguaRapido().slice(0, 2);
   return `<section class="card bloco agua-t ${ml >= meta ? 'feito' : ''}">${tileHead('drop', '#0a84ff', 'Água', '', 'dieta')}
     <div class="copo-row"><div class="copo-v" aria-hidden="true"><i style="height:${p * 100}%"></i></div>
       <div><b class="big-n">${ml >= 1000 ? fmt(Math.round(ml / 100) / 10) : ml}<small>${ml >= 1000 ? 'L' : 'ml'}</small></b><span class="tiny muted">de ${litros(meta)}</span></div></div>
@@ -52,7 +54,7 @@ function tileAgua() {
 
 /* 5. leitura: páginas de hoje com − e + */
 function tileLeitura() {
-  const b = books().find((x) => x.status === 'lendo'), lidas = readingOn(today()), meta = cfg().goalPages;
+  const b = books().find((x) => x.status === 'lendo'), lidas = readingOn(habDia()), meta = cfg().goalPages;
   if (!b) return `<section class="card bloco">${tileHead('book', AREAS.leitura[2], 'Leitura', '', 'leitura')}<button class="bl-vazio" data-page="leitura">${ic('plus', 14)} Escolher um livro</button></section>`;
   return `<section class="card bloco ${lidas >= meta ? 'feito' : ''}">${tileHead('book', AREAS.leitura[2], 'Leitura', '', 'leitura')}
     <span class="bl-sub">${esc(b.title)}</span><b class="big-n">${lidas}<small>/${meta} pág.</small></b>${progressBar(lidas / meta, 'leitura')}
@@ -61,7 +63,7 @@ function tileLeitura() {
 
 /* 6. refeições de hoje, compactas */
 function tileRefeicoes() {
-  const t = today(), rs = refsDoDia(t); if (!rs.length) return '';
+  const t = habDia(), rs = refsDoDia(t); if (!rs.length) return '';
   const L = dietaLog(t), feitas = rs.filter((r) => L.r[r.id]).length, prox = proximaRefeicao();
   return `<section class="card bloco ${feitas === rs.length ? 'feito' : ''}">${tileHead('food', AREAS.dieta[2], 'Refeições', `${feitas}/${rs.length}`, 'dieta')}
     <div class="ref-lista">${rs.map((r) => { const s = L.r[r.id];
@@ -101,9 +103,9 @@ function tileCheckin() {
 
 /* 10. uma linha por dia */
 function tileLinha() {
-  const D = diaDoc(), ontem = diaDoc(addDays(today(), -1)).linha;
+  const D = diaDoc(), ontem = diaDoc(addDays(habDia(), -1)).linha;
   return `<section class="card bloco ${D.linha ? 'feito' : ''}">${tileHead('pen', AREAS.escrita[2], 'Uma linha por dia', '', 'escrita')}
-    <textarea rows="2" maxlength="280" data-inp="diaLinha" placeholder="O que vale lembrar de hoje?" aria-label="Uma linha sobre hoje">${esc(D.linha || '')}</textarea>
+    <textarea rows="2" maxlength="280" data-inp="diaLinha" placeholder="O que vale lembrar ${habDia() === today() ? 'de hoje' : 'deste dia'}?" aria-label="Uma linha sobre o dia">${esc(D.linha || '')}</textarea>
     ${ontem ? `<p class="tiny muted ontem-l"><b>Ontem:</b> ${esc(ontem)}</p>` : ''}</section>`;
 }
 
@@ -126,7 +128,7 @@ VIEWS.inicio = () => {
   const ag = on.agua && dieta, le = on.leitura && areaOn('leitura'), par = ag && le ? 'meio' : '';
   const B = [[3, ag && tileAgua(), par], [4, le && tileLeitura(), par], [5, on.dieta && dieta && tileRefeicoes()]];
   const C = [[6, on.devocional && areaOn('devocional') && tileDevocional()], [7, on.treino && areaOn('treino') && tileTreino()], [8, on.checkin && tileCheckin()]];
-  return `${tileHoje()}<div class="painel-dia">${mural(A, B, C)}</div>`;
+  return `${tileHoje()}${habDia() !== today() ? diaNavBar() : ''}<div class="painel-dia">${mural(A, B, C)}</div>`;
 };
 
 Object.assign(ACT, {
@@ -136,7 +138,7 @@ Object.assign(ACT, {
   /* soma ou tira páginas de hoje no livro em andamento */
   paginasHoje: (n) => {
     n = Number(n); const b = books().find((x) => x.status === 'lendo'); if (!b) return;
-    const p = 'reading/' + today(), day = store.doc(p) || { pages: 0, byBook: {} }, page = clamp((b.page || 0) + n, 0, b.pages || 9999), diff = page - (b.page || 0); if (!diff) return;
+    const p = 'reading/' + habDia(), day = store.doc(p) || { pages: 0, byBook: {} }, page = clamp((b.page || 0) + n, 0, b.pages || 9999), diff = page - (b.page || 0); if (!diff) return;
     store.set(p, { ...day, pages: Math.max(0, (day.pages || 0) + diff), byBook: { ...(day.byBook || {}), [b.id]: Math.max(0, (day.byBook?.[b.id] || 0) + diff) } }, true);
     const fim = page >= b.pages; store.set('books/' + b.id, { ...b, page, updated: Date.now(), ...(fim ? { status: 'lido', finished: today() } : {}) });
     if (fim) { confetti(); toast('Livro terminado! Parabéns.'); } else haptic(8); checkFullDay();
