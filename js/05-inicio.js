@@ -48,7 +48,8 @@ const tarefasDoDia = (d = habDia()) => store.col('tarefas').filter((x) => (x.cri
   .sort((a, b) => (a.criado || '').localeCompare(b.criado || '') || (a.ts || 0) - (b.ts || 0));
 function outrasTarefas() {
   const ts = tarefasDoDia(), ver = S.tarefasTodas ? ts : ts.slice(0, 5), resto = ts.length - ver.length;
-  return `<div class="tarefas"><span class="bl-l">Outras tarefas${ts.length ? ` · ${ts.filter((x) => !x.feito).length}` : ''}</span>
+  const temFeitas = store.col('tarefas').some((x) => x.feito);
+  return `<div class="tarefas"><div class="tarefas-h"><span class="bl-l">Outras tarefas${ts.length ? ` · ${ts.filter((x) => !x.feito).length}` : ''}</span>${temFeitas ? `<button class="link tiny" data-act="tarefasFeitas">Ver feitas</button>` : ''}</div>
     ${ver.map((x) => `<div class="tarefa ${x.feito ? 'on' : ''}"><button class="hab-c" data-act="tarefaMarcar" data-id="${x.id}" aria-label="${x.feito ? 'Desmarcar' : 'Marcar'} ${esc(x.t)}">${x.feito ? ic('check', 12) : ''}</button>
       <span class="grow">${esc(x.t)}</span><button class="tarefa-x" data-act="tarefaApagar" data-id="${x.id}" aria-label="Apagar ${esc(x.t)}">${ic('x', 13)}</button></div>`).join('')}
     ${resto > 0 ? `<button class="link tiny" data-act="tarefasMais">Ver mais ${resto}</button>` : S.tarefasTodas && ts.length > 5 ? `<button class="link tiny" data-act="tarefasMais">Mostrar menos</button>` : ''}
@@ -136,7 +137,7 @@ function lendoMini() {
 VIEWS.inicio = () => {
   const on = cfg().inicio, dieta = areaOn('dieta');
   /* três colunas montadas de propósito no computador; no celular vira uma lista na ordem do número (água e leitura lado a lado) */
-  const A = [[0, on.trabalho !== false && tileTrabalho()], [1, on.habitos && tileHabitos()], [2, on.top3 && tileTop3()], [6, on.estudos && areaOn('estudos') && tileEstudos()], [9, on.linha && tileLinha()]];
+  const A = [[0, on.agenda !== false && tileAgenda()], [0, on.trabalho !== false && tileTrabalho()], [1, on.habitos && tileHabitos()], [2, on.top3 && tileTop3()], [6, on.estudos && areaOn('estudos') && tileEstudos()], [9, on.linha && tileLinha()]];
   const ag = on.agua && dieta, le = on.leitura && areaOn('leitura'), par = ag && le ? 'meio' : '';
   const B = [[3, ag && tileAgua(), par], [4, le && tileLeitura(), par], [5, on.dieta && dieta && tileRefeicoes()]];
   const C = [[6, on.devocional && areaOn('devocional') && tileDevocional()], [7, on.treino && areaOn('treino') && tileTreino()], [8, on.checkin && tileCheckin()]];

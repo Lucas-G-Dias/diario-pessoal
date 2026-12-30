@@ -70,6 +70,7 @@ const ICONS = {
   play: '<path d="M8 5l11 7-11 7z"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
   clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   chev: '<path d="M9 5l7 7-7 7"/>',

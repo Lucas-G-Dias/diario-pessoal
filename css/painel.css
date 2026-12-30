@@ -285,3 +285,15 @@
 @media (hover: hover) { .tarefa-x { opacity: 0; } .tarefa:hover .tarefa-x, .tarefa-x:focus-visible { opacity: 1; } }
 .tarefa-nova input { margin: 4px 0 0; padding: 8px 12px; font-size: .92rem; }
 .tarefas > .link { justify-self: start; margin: 2px 0; }
+/* agenda e tarefas feitas */
+.tarefas-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .tarefas-h .bl-l { margin-bottom: 4px; }
+.ag-lista { display: grid; gap: 2px; }
+.ag-l { display: flex; gap: 10px; align-items: flex-start; padding: 7px 6px; border-radius: 12px; min-width: 0; }
+.ag-l .bl-m { margin: 2px 0 0; min-width: 58px; } .ag-l .grow { display: grid; gap: 1px; min-width: 0; } .ag-l b { font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+.ag-l small { font-size: .76rem; overflow-wrap: anywhere; } .ag-l.passou { opacity: .5; }
+.ag-l.prox { background: color-mix(in srgb, var(--brand) 9%, transparent); } .ag-quando { color: var(--brand); font-weight: 600; }
+.ag-vazio { margin: 4px 0; } .ag-amanha { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--stroke); overflow-wrap: anywhere; }
+.ag-urls { display: grid; gap: 6px; margin-bottom: 12px; } .ag-url { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--fill); }
+.ag-url .grow { display: grid; min-width: 0; }
+.tf-res { margin: 0 0 12px; } .tf-dia { display: grid; gap: 2px; margin-bottom: 14px; } .tf-dia .bl-l { margin-bottom: 4px; }
+.tf-dia .tarefa .btn-sm { flex: none; }

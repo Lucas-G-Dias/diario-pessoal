@@ -36,6 +36,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `js/12g-trabalho.js` | Trabalho (`VIEWS.trabalho`): frentes (`empresas/`: empresa, projeto, ministério), registros (`trabalho/`), cronômetro (`session/trabalho`), escolha do tempo `tempoChips()` (Livre, Pomodoro 25/5, 30 min a 2h; fecha sozinho no fim), relatório `relatorioTempo()` por dia/semana/mês/ano (usado em Estudos) e barras `barrasTempo()`; a página Trabalho é um painel (período no topo, 3 números `.tp-kpis`, registros e divisão por frente em `mural`); bloco `tileTrabalho()` no Início |
 | `js/12h-trabalho-acoes.js` | Trabalho: criar frente, começar/parar/trocar, lançar tempo à mão, `tickTrabalho()` (fim do tempo e avisos do Pomodoro) |
 | `js/12i-dieta-desvios.js` | Dieta: ao marcar fora do plano ou pulei, janela "o que foi diferente / o que aconteceu" (`dietaDetalhe`, atalhos `MOTIVOS_DIETA`, `dietalog/<dia>.motivos` e `.notas`); cartão "Onde estou escapando" (`cardDesvios()`, 30 dias) |
+| `js/12j-agenda.js` | Agenda: endereços iCal secretos em `config/agenda.urls` (Ajustes → Agenda, `ajustesAgenda()`), busca pela função `agenda` do Supabase (`agendaCarregar()`, guarda 10 min em `S.agenda` e `localStorage` `dp-agenda`), bloco `tileAgenda()` no Início (hoje + amanhã); tela "Tarefas feitas" (`tarefasFeitasHTML()`, desfazer) |
 | `js/12-escrita.js` | diário: humor, gratidão, pergunta do dia, contagem de palavras |
 | `js/13-metas.js` | metas (repetem por semana/mês/ano), `statsOf(período)`, relatório mês a mês, barras de 6 meses |
 | `js/13b-meu-ano.js` | Meu <ano> (`VIEWS.meuano`, `anoPlano()`: de novembro em diante planeja o ano seguinte): palavra do ano, áreas em bolhas (`mapaFoco`), metas do ano automáticas/número/etapas (`progressoMeta`, `FONTES`, `SUG_ANO`), 12 meses, revisão por trimestre (`planos/<ano>`) |
@@ -52,6 +53,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 | `icons/` · `docs/marca.html` | logo (`logo.svg`, PNGs do ícone) e guia da identidade visual |
 | `sw.js` | offline e notificações; busca sempre perguntando ao servidor (`cache: 'no-cache'`), e 16-boot.js recarrega a tela uma vez quando uma versão nova assume (`controllerchange`, não recarrega com janela aberta) |
 | `supabase/schema.sql` | tabelas e RLS |
+| `supabase/functions/agenda` | lê as agendas da pessoa (só `config/agenda` dela, pela RLS) e devolve os próximos 7 dias; `ics.ts` é o leitor iCal próprio (repetições, exceções, fusos), testável com `node --experimental-strip-types`; `colar-no-painel.ts` é a junção dos dois para publicar pelo painel (gere de novo se mudar) |
 | `supabase/functions/lembretes` | lembretes push (pg_cron a cada 15 min); `plano.ts` tem a cópia compacta do plano anual para dizer a leitura do dia; resumo da semana no domingo 20h |
 
 ## Identidade
@@ -78,7 +80,7 @@ Sem `SB_URL` em `js/00-config.js`, roda em modo local. Toda a interface em portu
 - Personalização, perfil e recomeçar valem igual no celular e no computador (mesmos dados, mesmo `config/main`).
 - Caminhos: `config/main`, `config/seen`, `books/`, `quotes/`, `reading/<data>`, `habits/`, `habitlog/<data>`, `workouts/`, `routines/`,
   `exercises/`, `session/treino`, `session/leitura`, `goals/`, `devos/`, `bible/main`, `prayers/`, `journal/`, `covers/`, `config/foto`,
-  `plano/ano`, `anolog/<dia>`, `anodom/<data>`, `session/ano`, `config/exprefs`, `medidas/`, `exames/`, `semana/<segunda>`, `config/dieta`, `dietalog/<dia>`, `dia/<data>`, `planos/<ano>` (com `retro` e metas com `porque`, `obstaculo`, `seEntao`, `passo`, `tri`), `livlog/<i>`, `materias/`, `estudo/`, `session/estudo`, `empresas/`, `trabalho/`, `session/trabalho`, `tarefas/` (outras tarefas abaixo do Top 3: `t`, `criado`, `feito`; a não feita passa para o dia seguinte, `tarefasDoDia()` em 05-inicio.js).
+  `plano/ano`, `anolog/<dia>`, `anodom/<data>`, `session/ano`, `config/exprefs`, `medidas/`, `exames/`, `semana/<segunda>`, `config/dieta`, `dietalog/<dia>`, `dia/<data>`, `planos/<ano>` (com `retro` e metas com `porque`, `obstaculo`, `seEntao`, `passo`, `tri`), `livlog/<i>`, `materias/`, `estudo/`, `session/estudo`, `empresas/`, `trabalho/`, `session/trabalho`, `config/agenda`, `tarefas/` (outras tarefas abaixo do Top 3: `t`, `criado`, `feito`; a não feita passa para o dia seguinte, `tarefasDoDia()` em 05-inicio.js).
 - Número digitado pela pessoa (litros, quilos): campo `type="text" inputmode="decimal"` e troca de vírgula por ponto, porque no Brasil se digita "0,4".
 - Dieta: refeição nova guarda `desde` (só conta a partir do dia em que entrou); apagar guarda `ate` (some do plano, histórico continua); dia na dieta = adesão de 80% ou mais.
 - Plano anual "na ordem" (padrão; `plano/ano.ordem === false` mantém as datas): a primeira leitura não feita que ficou para trás vira a de hoje (`anoAncoras()` calcula âncoras virtuais, nada é gravado); `lembretes/index.ts` faz a mesma conta.
