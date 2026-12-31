@@ -1,13 +1,13 @@
 // ARQUIVO PARA COLAR NO PAINEL DO SUPABASE (Edge Functions → função "agenda" → index.ts).
 // É a junção de supabase/functions/agenda/index.ts + ics.ts. Gere de novo se mudar um deles.
-// Ritmo: lê as agendas da própria pessoa (endereço iCal secreto guardado em config/agenda) e devolve os compromissos dos próximos dias.
+// Ritmo: lê as agendas da própria pessoa (endereço iCal secreto guardado em config/agenda) e devolve os compromissos da janela pedida (até 62 dias atrás e 120 à frente).
 // Não usa segredo próprio: lê só o documento da pessoa que fez o pedido (RLS da tabela docs).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 // Leitor de agenda no formato iCal (.ics), sem dependências: compromissos, repetições (RRULE), exceções e fusos.
 // expandir(texto, deMs, ateMs, fusoPadrao) devolve os compromissos que caem na janela.
 
-type Evento = { t: string; ini: string; fim: string; dia: boolean; local: string };
+type Evento = { t: string; ini: string; fim: string; dia: boolean; local: string; desc: string };
 type Prop = { p: Record<string, string>; v: string };
 type Wall = { y: number; m: number; d: number; h: number; mi: number; s: number };
 
@@ -99,10 +99,10 @@ function expandir(txt: string, de: number, ate: number, tzPadrao = "America/Sao_
     const fimD = e.DTEND ? data(e.DTEND[0], tzPadrao) : null;
     let dur = fimD ? fimD.utc - ini.utc : ini.dia ? 86400000 : 0;
     if (!fimD && e.DURATION) { const m = e.DURATION[0].v.match(/P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?/); if (m) dur = ((+m[1] || 0) * 7 * 86400 + (+m[2] || 0) * 86400 + (+m[3] || 0) * 3600 + (+m[4] || 0) * 60 + (+m[5] || 0)) * 1000; }
-    const t = desfazer(e.SUMMARY?.[0].v || "(sem título)"), local = desfazer(e.LOCATION?.[0].v || ""), uid = e.UID?.[0].v || "";
+    const t = desfazer(e.SUMMARY?.[0].v || "(sem título)"), local = desfazer(e.LOCATION?.[0].v || ""), desc = desfazer(e.DESCRIPTION?.[0].v || "").replace(/<[^>]+>/g, " ").trim().slice(0, 800), uid = e.UID?.[0].v || "";
     const fora = new Set<number>();
     for (const x of e.EXDATE || []) for (const v of x.v.split(",")) { const d = data({ p: x.p, v }, tzPadrao); if (d) fora.add(d.utc); }
-    const poe = (ms: number) => { if (ms < ate && ms + Math.max(dur, 1) > de) out.push({ t, local, dia: ini.dia,
+    const poe = (ms: number) => { if (ms < ate && ms + Math.max(dur, 1) > de) out.push({ t, local, desc, dia: ini.dia,
       ini: ini.dia ? new Date(ms).toISOString().slice(0, 10) : new Date(ms).toISOString(), fim: ini.dia ? new Date(ms + dur).toISOString().slice(0, 10) : new Date(ms + dur).toISOString() }); };
     const rr = e.RRULE?.[0].v;
     if (!rr || e["RECURRENCE-ID"]) { poe(ini.utc); continue; }
@@ -130,7 +130,9 @@ Deno.serve(async (req) => {
   const { data: u } = await db.auth.getUser(); if (!u?.user) return json({ erro: "login" }, 401);
   const { data: doc } = await db.from("docs").select("data").eq("path", "config/agenda").eq("deleted", false).maybeSingle();
   const corpo = await req.json().catch(() => ({})), tz = typeof corpo.tz === "string" ? corpo.tz : "America/Sao_Paulo";
-  const de = Date.now() - 86400000, ate = Date.now() + 8 * 86400000, urls: string[] = (doc?.data?.urls || []).slice(0, 5);
+  const dias = (v: unknown, padrao: number, max: number) => Math.min(max, Math.max(1, Math.round(Number(v) || padrao)));
+  const antes = dias(corpo.antes, 1, 62), depois = dias(corpo.depois, 7, 120);
+  const de = Date.now() - (antes + 1) * 86400000, ate = Date.now() + (depois + 1) * 86400000, urls: string[] = (doc?.data?.urls || []).slice(0, 5);
   const eventos: unknown[] = [], erros: number[] = [];
   await Promise.all(urls.map(async (s, i) => {
     try {
@@ -139,5 +141,5 @@ Deno.serve(async (req) => {
       for (const e of expandir(await r.text(), de, ate, tz)) eventos.push({ ...e, cal: i });
     } catch { erros.push(i); }
   }));
-  return json({ eventos, erros });
+  return json({ eventos, erros, antes, depois });
 });

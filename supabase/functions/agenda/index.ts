@@ -1,4 +1,4 @@
-// Ritmo: lê as agendas da própria pessoa (endereço iCal secreto guardado em config/agenda) e devolve os compromissos dos próximos dias.
+// Ritmo: lê as agendas da própria pessoa (endereço iCal secreto guardado em config/agenda) e devolve os compromissos da janela pedida (até 62 dias atrás e 120 à frente).
 // Não usa segredo próprio: lê só o documento da pessoa que fez o pedido (RLS da tabela docs).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { expandir } from "./ics.ts";
@@ -14,7 +14,9 @@ Deno.serve(async (req) => {
   const { data: u } = await db.auth.getUser(); if (!u?.user) return json({ erro: "login" }, 401);
   const { data: doc } = await db.from("docs").select("data").eq("path", "config/agenda").eq("deleted", false).maybeSingle();
   const corpo = await req.json().catch(() => ({})), tz = typeof corpo.tz === "string" ? corpo.tz : "America/Sao_Paulo";
-  const de = Date.now() - 86400000, ate = Date.now() + 8 * 86400000, urls: string[] = (doc?.data?.urls || []).slice(0, 5);
+  const dias = (v: unknown, padrao: number, max: number) => Math.min(max, Math.max(1, Math.round(Number(v) || padrao)));
+  const antes = dias(corpo.antes, 1, 62), depois = dias(corpo.depois, 7, 120);
+  const de = Date.now() - (antes + 1) * 86400000, ate = Date.now() + (depois + 1) * 86400000, urls: string[] = (doc?.data?.urls || []).slice(0, 5);
   const eventos: unknown[] = [], erros: number[] = [];
   await Promise.all(urls.map(async (s, i) => {
     try {
@@ -23,5 +25,5 @@ Deno.serve(async (req) => {
       for (const e of expandir(await r.text(), de, ate, tz)) eventos.push({ ...e, cal: i });
     } catch { erros.push(i); }
   }));
-  return json({ eventos, erros });
+  return json({ eventos, erros, antes, depois });
 });

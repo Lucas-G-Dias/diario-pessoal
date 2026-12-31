@@ -1,7 +1,7 @@
 // Leitor de agenda no formato iCal (.ics), sem dependências: compromissos, repetições (RRULE), exceções e fusos.
 // expandir(texto, deMs, ateMs, fusoPadrao) devolve os compromissos que caem na janela.
 
-export type Evento = { t: string; ini: string; fim: string; dia: boolean; local: string };
+export type Evento = { t: string; ini: string; fim: string; dia: boolean; local: string; desc: string };
 type Prop = { p: Record<string, string>; v: string };
 type Wall = { y: number; m: number; d: number; h: number; mi: number; s: number };
 
@@ -93,10 +93,10 @@ export function expandir(txt: string, de: number, ate: number, tzPadrao = "Ameri
     const fimD = e.DTEND ? data(e.DTEND[0], tzPadrao) : null;
     let dur = fimD ? fimD.utc - ini.utc : ini.dia ? 86400000 : 0;
     if (!fimD && e.DURATION) { const m = e.DURATION[0].v.match(/P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?/); if (m) dur = ((+m[1] || 0) * 7 * 86400 + (+m[2] || 0) * 86400 + (+m[3] || 0) * 3600 + (+m[4] || 0) * 60 + (+m[5] || 0)) * 1000; }
-    const t = desfazer(e.SUMMARY?.[0].v || "(sem título)"), local = desfazer(e.LOCATION?.[0].v || ""), uid = e.UID?.[0].v || "";
+    const t = desfazer(e.SUMMARY?.[0].v || "(sem título)"), local = desfazer(e.LOCATION?.[0].v || ""), desc = desfazer(e.DESCRIPTION?.[0].v || "").replace(/<[^>]+>/g, " ").trim().slice(0, 800), uid = e.UID?.[0].v || "";
     const fora = new Set<number>();
     for (const x of e.EXDATE || []) for (const v of x.v.split(",")) { const d = data({ p: x.p, v }, tzPadrao); if (d) fora.add(d.utc); }
-    const poe = (ms: number) => { if (ms < ate && ms + Math.max(dur, 1) > de) out.push({ t, local, dia: ini.dia,
+    const poe = (ms: number) => { if (ms < ate && ms + Math.max(dur, 1) > de) out.push({ t, local, desc, dia: ini.dia,
       ini: ini.dia ? new Date(ms).toISOString().slice(0, 10) : new Date(ms).toISOString(), fim: ini.dia ? new Date(ms + dur).toISOString().slice(0, 10) : new Date(ms + dur).toISOString() }); };
     const rr = e.RRULE?.[0].v;
     if (!rr || e["RECURRENCE-ID"]) { poe(ini.utc); continue; }

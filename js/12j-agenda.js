@@ -1,5 +1,5 @@
 /* Agenda: compromissos do Google Agenda (ou iCloud/Outlook) lidos pelo endereço iCal secreto.
-   Os endereços ficam em config/agenda.urls (só na conta da pessoa); a função "agenda" do Supabase lê e devolve os próximos 7 dias. */
+   Os endereços ficam em config/agenda.urls (só na conta da pessoa); a função "agenda" do Supabase lê e devolve de 31 dias atrás até 62 dias à frente (a versão antiga, 7 dias). */
 const agendaUrls = () => store.doc('config/agenda')?.urls || [];
 const agHora = (iso) => new Date(iso).toTimeString().slice(0, 5);
 /* o compromisso aparece em cada dia que ele ocupa */
@@ -7,12 +7,12 @@ const agNoDia = (e, d) => e.dia ? e.ini <= d && d < e.fim : isoOf(new Date(e.ini
 function agendaCarregar(forcar) {
   if (!sb || !agendaUrls().length || S.agendaBusca) return;
   if (!S.agenda) { try { S.agenda = JSON.parse(localStorage.getItem('dp-agenda') || 'null'); } catch { S.agenda = null; } }
-  if (!forcar && S.agenda && Date.now() - S.agenda.em < 10 * 60000) return;
+  if (!forcar && S.agenda?.v === 2 && Date.now() - S.agenda.em < 10 * 60000) return;
   S.agendaBusca = true;
-  sb.functions.invoke('agenda', { body: { tz: Intl.DateTimeFormat().resolvedOptions().timeZone } })
-    .then(({ data, error }) => { if (error || !data) throw error; S.agenda = { em: Date.now(), ev: data.eventos || [], falhas: data.erros || [] }; localStorage.setItem('dp-agenda', JSON.stringify(S.agenda)); })
+  sb.functions.invoke('agenda', { body: { tz: Intl.DateTimeFormat().resolvedOptions().timeZone, antes: 31, depois: 62 } })
+    .then(({ data, error }) => { if (error || !data) throw error; S.agenda = { v: 2, em: Date.now(), ev: data.eventos || [], falhas: data.erros || [], antes: data.antes ?? 1, depois: data.depois ?? 7 }; localStorage.setItem('dp-agenda', JSON.stringify(S.agenda)); })
     .catch(() => { S.agenda = { ...(S.agenda || { ev: [] }), em: Date.now(), erro: true }; })
-    .finally(() => { S.agendaBusca = false; if (S.page === 'inicio' && !$('#modal')?.open) render(); });
+    .finally(() => { S.agendaBusca = false; if ((S.page === 'inicio' || S.page === 'agenda') && !$('#modal')?.open) render(); });
 }
 
 /* bloco no Início */
@@ -20,7 +20,7 @@ function tileAgenda() {
   if (!agendaUrls().length) return '';
   agendaCarregar();
   const d = habDia(), A = S.agenda, agora = Date.now(), evs = (A?.ev || []).filter((e) => agNoDia(e, d)).sort((a, b) => b.dia - a.dia || a.ini.localeCompare(b.ini));
-  const amanha = (A?.ev || []).filter((e) => agNoDia(e, addDays(d, 1))), prox = evs.find((e) => !e.dia && new Date(e.fim) > agora);
+  const prox = d === today() ? evs.find((e) => !e.dia && new Date(e.fim) > agora) : null;
   const linha = (e) => { const passou = !e.dia && new Date(e.fim) < agora, ja = !e.dia && new Date(e.ini) <= agora && !passou, min = Math.round((new Date(e.ini) - agora) / 60000);
     return `<div class="ag-l ${passou ? 'passou' : ''} ${e === prox ? 'prox' : ''}"><span class="bl-m">${e.dia ? 'dia todo' : agHora(e.ini)}</span>
       <span class="grow"><b>${esc(e.t)}</b>${e === prox ? `<small class="ag-quando">${ja ? 'agora' : min < 60 ? `em ${min} min` : `às ${agHora(e.ini)}`}</small>` : ''}${e.local ? `<small class="muted">${esc(e.local)}</small>` : ''}</span></div>`; };
@@ -28,8 +28,8 @@ function tileAgenda() {
     : A.erro && !evs.length ? `<p class="tiny muted">Não consegui ler a agenda agora.</p><button class="link tiny" data-act="agendaAtualizar">Tentar de novo</button>`
     : evs.length ? `<div class="ag-lista">${evs.map(linha).join('')}</div>`
     : `<p class="muted ag-vazio">Nada na agenda ${d === today() ? 'hoje' : 'neste dia'}.</p>`;
-  return `<section class="card bloco">${tileHead('cal', AREAS.metas[2], d === today() ? 'Agenda de hoje' : 'Agenda', evs.length ? String(evs.length) : '')}${corpo}
-    ${amanha.length ? `<p class="tiny muted ag-amanha"><b>Amanhã:</b> ${amanha.slice(0, 3).map((e) => `${e.dia ? '' : agHora(e.ini) + ' '}${esc(e.t)}`).join(' · ')}${amanha.length > 3 ? ` e mais ${amanha.length - 3}` : ''}</p>` : ''}</section>`;
+  return `<section class="card bloco">${tileHead('cal', AREAS.metas[2], d === today() ? 'Agenda de hoje' : 'Agenda', evs.length ? String(evs.length) : '', 'agenda')}${corpo}
+    <button class="link tiny ag-ver" data-act="agAbrir" data-id="${d}">Ver agenda completa</button></section>`;
 }
 
 /* Ajustes → Agenda */
@@ -43,6 +43,7 @@ function ajustesAgenda() {
       <div class="form-actions"><button class="btn">${us.length ? 'Ligar mais uma agenda' : 'Ligar agenda'}</button></div></form></details>`;
 }
 Object.assign(ACT, {
+  agAbrir: (d) => { S.agData = d || today(); S.agVis = 'dia'; S.page = 'agenda'; render(); },
   agendaAtualizar: () => { S.agenda = { ...(S.agenda || { ev: [] }), em: 0, erro: false }; agendaCarregar(true); render(); },
   agendaTirar: (i) => { if (!confirm('Desligar esta agenda do Ritmo?')) return; const us = agendaUrls().filter((_, k) => k !== Number(i)); store.set('config/agenda', { urls: us }); S.agenda = null; localStorage.removeItem('dp-agenda'); },
 });
