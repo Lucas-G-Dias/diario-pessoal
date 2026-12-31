@@ -57,11 +57,14 @@ CHG.anoRev = (el) => { const [q, k] = el.dataset.id.split(':'), P = planoDe(); s
 
 ACT.anoRetro = () => { const r = planoDe().retro || {}, a = anoVisto();
   openModal(`Retrospectiva de ${a - 1}`, `<form data-form="anoRetro"><p class="muted">Antes de planejar ${a}, olhe para ${a - 1}. Respostas curtas bastam.</p>
+    <button type="button" class="btn ghost wide" data-act="anoAnalises" data-id="${a - 1}">${ic('grid', 15)} Ver ${a - 1} em números (Análises)</button>
+    <label>Do que me orgulho<textarea name="orgulho" rows="2" placeholder="O que você fez e quer lembrar">${esc(r.orgulho || '')}</textarea></label>
     <label>O que deu certo<textarea name="certo" rows="2" placeholder="Conquistas, hábitos que pegaram, momentos bons">${esc(r.certo || '')}</textarea></label>
     <label>O que não quero repetir<textarea name="naoRepetir" rows="2" placeholder="O que atrapalhou ou cansou">${esc(r.naoRepetir || '')}</textarea></label>
-    <label>O que aprendi<textarea name="aprendi" rows="2" placeholder="Uma lição para levar para ${a}">${esc(r.aprendi || '')}</textarea></label><div class="form-actions"><button class="btn">Salvar</button></div></form>`); };
+    <label>O que aprendi<textarea name="aprendi" rows="2" placeholder="Uma lição para levar para ${a}">${esc(r.aprendi || '')}</textarea></label>
+    <label>Quem me ajudou<textarea name="quem" rows="2" placeholder="Pessoas a quem agradecer">${esc(r.quem || '')}</textarea></label><div class="form-actions"><button class="btn">Salvar</button></div></form>`); };
 Object.assign(FORMS, {
-  anoRetro: (v) => { salvarPlano({ retro: { certo: v.certo.trim(), naoRepetir: v.naoRepetir.trim(), aprendi: v.aprendi.trim() } }); closeModal(); toast('Retrospectiva salva'); },
+  anoRetro: (v) => { salvarPlano({ retro: { orgulho: (v.orgulho || '').trim(), certo: v.certo.trim(), naoRepetir: v.naoRepetir.trim(), aprendi: v.aprendi.trim(), quem: (v.quem || '').trim() } }); closeModal(); toast('Retrospectiva salva'); },
   anoPalavra: (v) => { salvarPlano({ palavra: v.palavra.trim(), porque: v.porque.trim() }); closeModal(); if (v.palavra.trim()) confetti(40); },
   anoArea: (v, f) => { const P = planoDe(), id = f.dataset.id, dado = { nome: v.nome.trim(), icon: v.icon || 'target', cor: v.cor || CORES_AREA[0] }; if (!dado.nome) return;
     salvarPlano({ areas: id ? P.areas.map((a) => (a.id === id ? { ...a, ...dado } : a)) : [...P.areas, { id: 'a' + uid().slice(-6), ...dado }] }); closeModal(); },

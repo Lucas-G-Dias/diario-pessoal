@@ -1,7 +1,7 @@
 /* ============ casca: login, navegação, transições, modal, eventos, relógio, início ============ */
 const NAV = [['inicio', 'Início', 'home'], ['habitos', 'Hábitos', 'habit'], null, ['treino', 'Treino', 'gym'], ['menu', 'Menu', 'grid']];
-const NAV_DE = { sessao: 'treino', ano: 'menu', meuano: 'menu', estudos: 'menu', trabalho: 'menu', saude: 'menu', semana: 'menu', dieta: 'menu', leitura: 'menu', devocional: 'menu', escrita: 'menu', metas: 'menu', conquistas: 'menu', ajustes: 'menu' };
-const SUB = ['leitura', 'devocional', 'escrita', 'saude', 'semana', 'dieta', 'metas', 'conquistas', 'ajustes', 'meuano', 'estudos', 'trabalho'];
+const NAV_DE = { sessao: 'treino', ano: 'menu', meuano: 'menu', analises: 'menu', estudos: 'menu', trabalho: 'menu', saude: 'menu', semana: 'menu', dieta: 'menu', leitura: 'menu', devocional: 'menu', escrita: 'menu', metas: 'menu', conquistas: 'menu', ajustes: 'menu' };
+const SUB = ['leitura', 'devocional', 'escrita', 'saude', 'semana', 'dieta', 'metas', 'conquistas', 'ajustes', 'meuano', 'estudos', 'trabalho', 'analises'];
 /* áreas juntadas: Progresso (Semana, Metas, Conquistas) e Corpo (Dieta e água, Saúde), com abas no topo */
 const AREA_GRUPO = { semana: 'progresso', metas: 'progresso', conquistas: 'progresso', dieta: 'corpo', saude: 'corpo' };
 const GRUPO_ABAS = { progresso: [['semana', 'Semana'], ['metas', 'Metas'], ['conquistas', 'Medalhas']], corpo: [['dieta', 'Dieta e água'], ['saude', 'Saúde']] };
@@ -14,7 +14,7 @@ function grupoTabs(pg) {
 /* barra lateral de vidro (computador) */
 const SIDE = [['Hoje', [['inicio', 'Início', 'home'], ['habitos', 'Hábitos', 'habit'], ['treino', 'Treino', 'gym']]],
   ['Áreas', [['leitura', 'Leitura', 'book'], ['devocional', 'Devocional', 'cross'], ['escrita', 'Escrita', 'pen'], ['trabalho', 'Trabalho', 'briefcase'], ['estudos', 'Estudos', 'school'], ['corpo', 'Corpo', 'pulse']]],
-  ['Planejar', [['meuano', 'Meu ' + anoPlano(), 'target'], ['progresso', 'Progresso', 'chart']]]];
+  ['Planejar', [['meuano', 'Meu ' + anoPlano(), 'target'], ['analises', 'Análises', 'grid'], ['progresso', 'Progresso', 'chart']]]];
 function sidebar(ativo) {
   const g = game(), nome = cfg().name || 'Você', v = verseOfDay(), tema = S.theme || 'auto';
   const temaIc = tema === 'dark' ? 'moon' : tema === 'light' ? 'sun' : 'auto', temaNome = tema === 'dark' ? 'Escuro' : tema === 'light' ? 'Claro' : 'Automático';
@@ -67,7 +67,7 @@ function loginView() {
 
 /* espera no máximo ms; depois desiste com o erro 'tempo' (para nunca ficar parado sem resposta) */
 const comLimite = (p, ms) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error('tempo')), ms))]);
-const VERSAO = '29'; // igual ao número do CACHE em sw.js
+const VERSAO = '30'; // igual ao número do CACHE em sw.js
 FORMS.login = async (v) => {
   S.authErr = '';
   if (S.authMode === 'criar' && (v.password.length < 8 || !/[a-z]/i.test(v.password) || !/\d/.test(v.password))) { S.authErr = 'Use uma senha com pelo menos 8 caracteres, com letras e números.'; render(); return; }

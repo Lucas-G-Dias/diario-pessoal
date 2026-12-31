@@ -199,7 +199,7 @@
   .side { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; } .side::-webkit-scrollbar { display: none; }
 }
 @media (min-width: 1024px) and (max-height: 960px) { .side .side-note { display: none; } .side .side-foot { margin-top: auto; } }
-@media (min-width: 1024px) and (max-height: 760px) { .side .side-i { padding-top: 6px; padding-bottom: 6px; } .side .side-t { padding-top: 8px; } }
+@media (min-width: 1024px) and (max-height: 920px) { .side .side-i { padding-top: 6px; padding-bottom: 6px; } .side .side-t { padding-top: 8px; } }
 @media (min-width: 1024px) and (max-height: 760px) { .side .side-t { padding: 6px 12px 2px; } .side .brand { padding-bottom: 6px; } .side .me { padding-top: 6px; padding-bottom: 6px; } }
 @media (min-width: 1024px) and (max-height: 760px) { .side .me { display: none; } }
 @media (min-width: 1024px) { .page[class*=pg-] > .card.passos-ano { margin-bottom: 18px; } }
@@ -213,7 +213,8 @@
 @media (min-width: 1024px) { .guia-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .page.pg-habitos > .guia-lista { margin: 0; } }
 .tabs-seg.hab-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
 .hab-abas button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; padding-right: 6px; }
-@media (max-width: 420px) { .so-largo { display: none; } .hab-abas button { font-size: .84rem; } }
+.so-curto { display: none; }
+@media (max-width: 420px) { .so-largo { display: none; } .so-curto { display: inline; } .hab-abas button { font-size: .84rem; } }
 /* trabalho */
 .trab-emp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; margin-top: 4px; }
 .emp-b { display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 14px; background: var(--fill); border: 1px solid transparent; min-width: 0; }
@@ -229,17 +230,17 @@
 .trab-barras .tb { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; height: 100%; gap: 4px; }
 .tb-c { flex: 1; width: 100%; max-width: 34px; display: flex; flex-direction: column-reverse; border-radius: 6px; overflow: hidden; background: var(--fill); }
 .tb small { font-size: .62rem; color: var(--faint); } .tb.hoje small { color: var(--brand); font-weight: 700; }
-@media (min-width: 1024px) and (max-height: 700px) { .side .side-i { padding-top: 5px; padding-bottom: 5px; } .side .side-t { padding: 4px 12px 1px; } .side { padding-top: 14px; padding-bottom: 12px; } }
+@media (min-width: 1024px) and (max-height: 740px) { .side .side-i { padding-top: 5px; padding-bottom: 5px; } .side .side-t { padding: 4px 12px 1px; } .side { padding-top: 14px; padding-bottom: 12px; } }
 /* escolha do tempo (trabalho e estudos) */
 .tempo-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
 .tempo-chips button { padding: 6px 11px; border-radius: 999px; background: var(--fill); font-size: .8rem; font-weight: 600; color: var(--muted); }
 .tempo-chips button.on { background: var(--ink); color: var(--paper-solid); }
 .est-q { display: block; margin-top: 12px; } .est-go { width: 100%; justify-content: center; }
 /* dieta: o que foi diferente */
-.motivos { margin: 4px 0 14px; } .motivos .chip-op { margin: 0; cursor: pointer; position: relative; }
-.motivos .chip-op input { position: absolute; opacity: 0; pointer-events: none; }
-.motivos .chip-op span { display: block; padding: 8px 13px; border-radius: 999px; background: var(--fill); font-size: .86rem; font-weight: 600; }
-.motivos .chip-op input:checked + span { background: var(--ink); color: var(--paper-solid); } .motivos .chip-op input:focus-visible + span { outline: 2px solid var(--brand); }
+.motivos { margin: 4px 0 14px; } :is(.motivos, .valores) .chip-op { margin: 0; cursor: pointer; position: relative; }
+:is(.motivos, .valores) .chip-op input { position: absolute; opacity: 0; pointer-events: none; }
+:is(.motivos, .valores) .chip-op span { display: block; padding: 8px 13px; border-radius: 999px; background: var(--fill); font-size: .86rem; font-weight: 600; }
+:is(.motivos, .valores) .chip-op input:checked + span { background: var(--ink); color: var(--paper-solid); } :is(.motivos, .valores) .chip-op input:focus-visible + span { outline: 2px solid var(--brand); }
 .ref-nm { display: flex; flex-direction: column; min-width: 0; }
 .ref-nota { text-align: left; font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; padding: 1px 0; }
 .ref-nota.vazia { color: var(--brand); font-weight: 600; }

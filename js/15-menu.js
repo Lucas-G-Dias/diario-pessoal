@@ -50,6 +50,7 @@ function menuTiles() {
     ['estudos', 'Estudos', 'school', '#64d2ff', (() => { const r = revisoesHoje().length; return `${minEstudo(lastDays(7))} min na semana${r ? ` · ${plural(r, 'revisão', 'revisões')} hoje` : ''}`; })()],
     ['corpo', 'Corpo', 'pulse', '#30b0c7', (() => { const a = store.doc('config/dieta') && adesaoDia(today()), p = ultimo('peso'); return [areaOn('dieta') ? `${litros(aguaDia(today()))} de água` : '', a ? `${Math.round(a.pct * 100)}% da dieta` : '', p ? `${fmt(p.v)} kg` : ''].filter(Boolean).join(' · ') || 'Dieta, água e saúde'; })()],
     ['meuano', 'Meu ' + anoPlano(), 'target', '#bf5af2', planoAnoResumo()],
+    ['analises', 'Análises', 'grid', '#5e5ce6', (() => { const r = habitRate(habits(), lastDays(7)); return r ? `Hábitos ${Math.round(r.pct * 100)}% nos últimos 7 dias` : 'Como você está indo em tudo'; })()],
     ['progresso', 'Progresso', 'chart', '#ff5a1f', `Semana, metas e ${g.conq.reduce((a, c) => a + c.tier, 0)} medalhas`],
     ['ajustes', 'Ajustes', 'gear', '#8e8e93', 'Perfil, personalizar, lembretes, conta'],
   ].filter(([pg]) => (pg === 'corpo' ? areaOn('dieta') || areaOn('saude') : !['leitura', 'devocional', 'escrita', 'estudos'].includes(pg) || areaOn(pg)));
