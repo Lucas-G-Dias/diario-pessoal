@@ -67,7 +67,7 @@ function loginView() {
 
 /* espera no máximo ms; depois desiste com o erro 'tempo' (para nunca ficar parado sem resposta) */
 const comLimite = (p, ms) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error('tempo')), ms))]);
-const VERSAO = '31'; // igual ao número do CACHE em sw.js
+const VERSAO = '32'; // igual ao número do CACHE em sw.js
 FORMS.login = async (v) => {
   S.authErr = '';
   if (S.authMode === 'criar' && (v.password.length < 8 || !/[a-z]/i.test(v.password) || !/\d/.test(v.password))) { S.authErr = 'Use uma senha com pelo menos 8 caracteres, com letras e números.'; render(); return; }
